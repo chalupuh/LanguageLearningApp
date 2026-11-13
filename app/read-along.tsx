@@ -1,13 +1,14 @@
 "use client";
-import {useEffect,useMemo,useRef,useState,type CSSProperties} from "react";
+import {useEffect,useRef,useState,type CSSProperties} from "react";
 import type {ReadAlongPassage,ReadAlongWorld} from "../content/read-along";
-import {activeSentenceIndex,mouthFrame} from "../lib/read-along";
+import {activeSentenceIndex,narratorFrame} from "../lib/read-along";
 import {useReadAlongAudio} from "./use-read-along-audio";
 import "./read-along.css";
 
 type CatalogueState={status:"loading"|"ready"|"error";worlds:ReadAlongWorld[]};
 
 // B1: Development fixture — guarded so it never ships to production.
+/* DEV_FIXTURE_REMOVED
 const DEV_FIXTURE_PASSAGE={
 	id:"fixture-dev-01",
 	worldId:"elden-ring" as ReadAlongPassage["worldId"],
@@ -44,6 +45,8 @@ const DEV_FIXTURE_WORLD:ReadAlongWorld={
 const devFixtures:ReadAlongPassage[] = import.meta.env.DEV
 	? [DEV_FIXTURE_PASSAGE]
 	: [];
+*/
+type DevFixture={passage:ReadAlongPassage;world:ReadAlongWorld};
 
 // ── Sub-components ───────────────────────────────────────────────────
 
@@ -61,12 +64,12 @@ function Narrator({world,level,playing}:{
 	useEffect(()=>{
 		if(typeof window==="undefined")return;
 		const mq=matchMedia("(prefers-reduced-motion: reduce)");
-		const handler=(e:MouseEvent&{matches:boolean})=>setReducedMotion(e.matches);
+		const handler=(e:MediaQueryListEvent)=>setReducedMotion(e.matches);
 		mq.addEventListener("change",handler);
 		return()=>mq.removeEventListener("change",handler);
 	},[]);
 
-	const frame=mouthFrame(level,hasMouth,reducedMotion||!playing);
+	const frame=narratorFrame(level,hasMouth,reducedMotion,playing);
 
 	const imgSrc=hasMouth&&frame!=="idle"?world.narrator.mouth![frame]:world.narrator.idle;
 

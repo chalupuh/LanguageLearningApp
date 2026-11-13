@@ -30,7 +30,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
   const frameRef = useRef<number | null>(null);
   const tickRef = useRef<() => void>(() => {});
   // N6: allocate once instead of every animation frame
-  const samplesRef = useRef<Float32Array | null>(null);
+  const samplesRef = useRef<Float32Array<ArrayBuffer> | null>(null);
 
   const stopAnimation = useCallback(() => {
     if (frameRef.current !== null) {
@@ -75,7 +75,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
       setTimeMs(Math.floor(audio.currentTime * 1000));
       const analyser = analyserRef.current;
       if (analyser) {
-        const samples = samplesRef.current ?? new Float32Array(analyser.fftSize);
+        const samples:Float32Array<ArrayBuffer> = samplesRef.current ?? new Float32Array(analyser.fftSize) as Float32Array<ArrayBuffer>;
         samplesRef.current = samples;
         analyser.getFloatTimeDomainData(samples);
         const meanSquare = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
