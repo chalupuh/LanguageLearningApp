@@ -106,6 +106,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
       void contextRef.current?.close();
       contextRef.current = null;
       analyserRef.current = null;
+      samplesRef.current = null;
     };
   }, [audioSrc, durationMs, stopAnimation]);
 

@@ -221,6 +221,7 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 	const [selectedPassage,setSelectedPassage]=useState<{passage:ReadAlongPassage;world:ReadAlongWorld}|null>(null);
 	// S4: remember the last-selected passage id so we can restore focus on back
 	const [selectedPassageId,setSelectedPassageId]=useState<string|undefined>(undefined);
+	const [devFixtures,setDevFixtures]=useState<DevFixture[]>([]);
 	const selectedBtnRef=useRef<HTMLButtonElement>(null);
 
 	const retry=()=>{setCatalogue({status:"loading",worlds:[]});setAttempt(value=>value+1)};
@@ -234,6 +235,15 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 		});
 		return()=>{current=false};
 	},[attempt]);
+
+	useEffect(()=>{
+		if(!import.meta.env.DEV)return;
+		let current=true;
+		void import("../content/read-along.fixture").then(module=>{
+			if(current)setDevFixtures(module.devFixtures);
+		});
+		return()=>{current=false};
+	},[]);
 
 	// S4: restore focus when switching between browse and player views
 	useEffect(()=>{
@@ -297,13 +307,13 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 		<div className="read-along-worlds">
 			{/* B1 + S5: dev fixtures rendered once, guarded at build time */}
 			{devFixtures.length>0&&
-				<article className="read-along-world read-along-world-fixture" style={{"--read-along-accent":"var(--muted)"} as CSSProperties}>
+				<article className="read-along-world read-along-world-fixture" style={{"--read-along-accent":devFixtures[0].world.accent} as CSSProperties}>
 					<h2>Development Fixture</h2>
 					<section aria-labelledby="fixture-b1">
 						<h3 id="fixture-b1">B1</h3>
-						<ul>{devFixtures.map(passage=>
+						<ul>{devFixtures.map(({passage,world})=>
 							<li key={passage.id}>
-								<button className="read-along-passage-btn" onClick={()=>handleSelect(passage,DEV_FIXTURE_WORLD)}>
+								<button className="read-along-passage-btn" onClick={()=>handleSelect(passage,world)}>
 									<strong>{passage.title}</strong>
 									{passage.gloss&&<span>{passage.gloss}</span>}
 								</button>

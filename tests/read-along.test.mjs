@@ -76,7 +76,7 @@ test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
  assert.match(hook,/AudioContext/);assert.match(hook,/createAnalyser/);assert.match(hook,/requestAnimationFrame/);
  assert.match(hook,/"preparing"/);assert.match(hook,/"error"/);assert.match(hook,/"ended"/);
  // View wires hook and logic
- assert.match(view,/useReadAlongAudio/);assert.match(view,/activeSentenceIndex/);assert.match(view,/mouthFrame/);
+ assert.match(view,/useReadAlongAudio/);assert.match(view,/activeSentenceIndex/);assert.match(view,/narratorFrame/);
  assert.match(view,/PassagePlayer/);
  // Transcript with aria-current highlighting
  assert.match(view,/aria-current/);assert.match(view,/read-along-transcript-active/);
@@ -207,9 +207,8 @@ test("M2: CSS responsive breakpoints and reduced-motion rules exist",async()=>{
  assert.match(css,/read-along-timeline-fill.*transition/);
 });
 
-// Fixture audio existence is dev-only — skip in production test runs.
-test.skip("M2: fixture audio file exists for development playback (dev only)",()=>{
- assert.ok(existsSync(join("public","audio/read-along/elden-ring/er-b1-erdtree.mp3")),"fixture audio missing");
- assert.ok(existsSync(join("public","images/read-along/elden-ring/backdrop.webp")),"fixture backdrop missing");
- assert.ok(existsSync(join("public","images/read-along/elden-ring/melina-idle.webp")),"fixture narrator missing");
+test("M2: the development fixture is dynamically imported only behind the development guard",async()=>{
+ const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
+ assert.match(view,/if\(!import\.meta\.env\.DEV\)return/);
+ assert.match(view,/import\("\.\.\/content\/read-along\.fixture"\)/);
 });
