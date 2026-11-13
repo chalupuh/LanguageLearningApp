@@ -44,6 +44,6 @@ yarn-error.log*
 
 # Read Along upstream work-in-progress; task 6 adds only owner-approved public assets.
 /assets/
-/docs/creative/
+/docs/creative/read-along/bakeoff/clips/
 
 /worker-configuration.d.ts

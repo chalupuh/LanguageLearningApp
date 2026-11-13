@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState,type CSSProperties} from "react";
+import {useEffect,useMemo,useRef,useState,type CSSProperties} from "react";
 import type {ReadAlongPassage,ReadAlongWorld} from "../content/read-along";
 import {activeSentenceIndex,mouthFrame} from "../lib/read-along";
 import {useReadAlongAudio} from "./use-read-along-audio";
@@ -7,11 +7,11 @@ import "./read-along.css";
 
 type CatalogueState={status:"loading"|"ready"|"error";worlds:ReadAlongWorld[]};
 
-// ── Development fixture (not committed to catalogue) ──────────────────
-const FIXTURE_PASSAGE:ReadAlongPassage={
+// B1: Development fixture — guarded so it never ships to production.
+const DEV_FIXTURE_PASSAGE={
 	id:"fixture-dev-01",
-	worldId:"elden-ring",
-	level:"B1",
+	worldId:"elden-ring" as ReadAlongPassage["worldId"],
+	level:"B1" as const,
 	title:"Dev Fixture — L'aube du monde",
 	audio:"/audio/read-along/elden-ring/er-b1-erdtree.mp3",
 	durationMs:12000,
@@ -22,7 +22,28 @@ const FIXTURE_PASSAGE:ReadAlongPassage={
 		{text:"Devant lui, le monde attendait, vaste et mystérieux.",startMs:8000,endMs:11000},
 	],
 	comprehensionPoints:["What did the traveler do?"],
+} as ReadAlongPassage;
+
+const DEV_FIXTURE_WORLD:ReadAlongWorld={
+	id:"elden-ring" as ReadAlongWorld["id"],
+	name:"Dev Fixture",accent:"var(--muted)",
+	backdrop:"/images/read-along/elden-ring/backdrop.webp",
+	// N9: include mouth frames so QA can check mouth animation before task 6
+	narrator:{
+		idle:"/images/read-along/elden-ring/melina-idle.webp",
+		mouth:{
+			closed:"/images/read-along/elden-ring/melina-closed.webp",
+			half:"/images/read-along/elden-ring/melina-half.webp",
+			open:"/images/read-along/elden-ring/melina-open.webp",
+		},
+		alt:"Illustrated narrator",
+	},
+	passages:[],
 };
+
+const devFixtures:ReadAlongPassage[] = import.meta.env.DEV
+	? [DEV_FIXTURE_PASSAGE]
+	: [];
 
 // ── Sub-components ───────────────────────────────────────────────────
 
@@ -32,9 +53,17 @@ function Narrator({world,level,playing}:{
 	playing:boolean;
 }){
 	const hasMouth=!!world.narrator.mouth;
-	const reducedMotion=useMemo(()=>{
+	// N5: subscribe to prefers-reduced-motion changes at runtime
+	const [reducedMotion,setReducedMotion]=useState(()=>{
 		if(typeof window==="undefined")return false;
 		return matchMedia("(prefers-reduced-motion: reduce)").matches;
+	});
+	useEffect(()=>{
+		if(typeof window==="undefined")return;
+		const mq=matchMedia("(prefers-reduced-motion: reduce)");
+		const handler=(e:MouseEvent&{matches:boolean})=>setReducedMotion(e.matches);
+		mq.addEventListener("change",handler);
+		return()=>mq.removeEventListener("change",handler);
 	},[]);
 
 	const frame=mouthFrame(level,hasMouth,reducedMotion||!playing);
@@ -52,7 +81,8 @@ function Transcript({sentences,activeIndex}:{
 	sentences:ReadAlongPassage["sentences"];
 	activeIndex:number;
 }){
-	return <div className="read-along-transcript" role="log" aria-label="Transcript">
+	// N1: role="log" is for appended content; use a labelled section for static transcript
+	return <section className="read-along-transcript" aria-label="Transcript">
 		{sentences.map((sentence,index)=>(
 			<p
 				key={index}
@@ -62,7 +92,7 @@ function Transcript({sentences,activeIndex}:{
 				{sentence.text}
 			</p>
 		))}
-	</div>;
+	</section>;
 }
 
 function PlaybackControls({playing,onPlay,onPause,disabled}:{
@@ -109,22 +139,26 @@ function PassagePlayer({passage,world,onBack}:{
 		audioResult.playing,
 	);
 
+	// S4: ref to focus the heading when the player mounts
+	const headingRef=useRef<HTMLHeadingElement>(null);
+	useEffect(()=>{headingRef.current?.focus();},[]);
+
 	const styles={"--read-along-accent":world.accent} as CSSProperties;
 
 	return <div className="read-along-player" style={styles as CSSProperties}>
-		<button className="read-along-back" aria-label="Choose another passage" onClick={onBack}>
-			← Back
+		<button className="read-along-back" onClick={onBack}>
+			← Choose another passage
 		</button>
 
 		<header className="read-along-player-header">
 			<p className="eyebrow">{world.name} · {passage.level}</p>
-			<h2>{passage.title}</h2>
+			<h2 ref={headingRef} tabIndex={-1}>{passage.title}</h2>
 		</header>
 
 		{/* Narrator */}
 		<div
 			className="read-along-stage"
-			style={{"--read-along-backdrop":`url(${world.backdrop})`} as CSSProperties}
+			style={{"--read-along-backdrop":`url(${JSON.stringify(world.backdrop)})`} as CSSProperties}
 		>
 			<Narrator
 				world={world}
@@ -138,7 +172,9 @@ function PassagePlayer({passage,world,onBack}:{
 			<time>{formatTime(audioResult.timeMs)}</time>
 			<div className="read-along-timeline-bar" role="progressbar"
 				aria-valuenow={audioResult.timeMs}
+				aria-valuemin={0}
 				aria-valuemax={passage.durationMs}
+				aria-valuetext={`${formatTime(audioResult.timeMs)} of ${formatTime(passage.durationMs)}`}
 				aria-label="Playback progress">
 				<div className="read-along-timeline-fill" style={{width:`${Math.min(100,(audioResult.timeMs/passage.durationMs)*100)}%`}}/>
 			</div>
@@ -180,6 +216,9 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 	const [catalogue,setCatalogue]=useState<CatalogueState>({status:"loading",worlds:[]});
 	const [view,setView]=useState<ReadAlongView>("browse");
 	const [selectedPassage,setSelectedPassage]=useState<{passage:ReadAlongPassage;world:ReadAlongWorld}|null>(null);
+	// S4: remember the last-selected passage id so we can restore focus on back
+	const [selectedPassageId,setSelectedPassageId]=useState<string|undefined>(undefined);
+	const selectedBtnRef=useRef<HTMLButtonElement>(null);
 
 	const retry=()=>{setCatalogue({status:"loading",worlds:[]});setAttempt(value=>value+1)};
 
@@ -193,21 +232,17 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 		return()=>{current=false};
 	},[attempt]);
 
-	// Build a combined passage list: catalogue passages + fixture
-	const allPassages=useMemo(()=>{
-		const fixture=[{passage:FIXTURE_PASSAGE,world:{
-			id:"elden-ring" as const,name:"Dev Fixture",accent:"var(--muted)",
-			backdrop:"/images/read-along/elden-ring/backdrop.webp",
-			narrator:{idle:"/images/read-along/elden-ring/melina-idle.webp",alt:"Illustrated narrator"},
-			passages:[],
-		}}];
-		const fromCatalogue=catalogue.worlds.flatMap(world=>
-			world.passages.map(p=>({passage:p,world}))
-		);
-		return[...fixture,...fromCatalogue];
-	},[catalogue.worlds]);
+	// S4: restore focus when switching between browse and player views
+	useEffect(()=>{
+		if(view==="play"){
+			// heading is focused inside PassagePlayer's mount effect
+		}else if(view==="browse"&&selectedPassageId){
+			void Promise.resolve().then(()=>{selectedBtnRef.current?.focus();});
+		}
+	},[view,selectedPassageId]);
 
 	const handleSelect=(passage:ReadAlongPassage,world:ReadAlongWorld)=>{
+		setSelectedPassageId(passage.id);
 		setSelectedPassage({passage,world});
 		setView("play");
 	};
@@ -250,68 +285,50 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 			<p>Choose a world and a level. New passages will appear here once their narration and artwork are ready.</p>
 		</header>
 		{catalogue.worlds.length===0?
-			<><article className="read-along-empty">
+			<article className="read-along-empty">
 				<p>Read Along is being prepared. Please check back soon.</p>
 			</article>
-			{/* Fixture card for development */}
-			<div className="read-along-worlds">
-				{allPassages.filter(p=>p.passage.id.startsWith("fixture")).length>0&&
-					<article className="read-along-world read-along-world-fixture" style={{"--read-along-accent":"var(--muted)"} as CSSProperties}>
-						<h2>Development Fixture</h2>
-						<section aria-labelledby="fixture-b1">
-							<h3 id="fixture-b1">B1</h3>
-							<ul>{allPassages.filter(p=>p.passage.id.startsWith("fixture")&&p.passage.level==="B1").map(p=>
-								<li key={p.passage.id}>
-									<button className="read-along-passage-btn" onClick={()=>handleSelect(p.passage,p.world)}>
-										<strong>{p.passage.title}</strong>
-										{p.passage.gloss&&<span>{p.passage.gloss}</span>}
-									</button>
-								</li>
-							)}</ul>
-						</section>
-					</article>
-				}
-			</div></>
 			:
-			<div className="read-along-worlds">
-				{/* Fixture first (dev only) */}
-				{allPassages.filter(p=>p.passage.id.startsWith("fixture")).length>0&&
-					<article className="read-along-world read-along-world-fixture" style={{"--read-along-accent":"var(--muted)"} as CSSProperties}>
-						<h2>Development Fixture</h2>
-						<section aria-labelledby="fixture-b1">
-							<h3 id="fixture-b1">B1</h3>
-							<ul>{allPassages.filter(p=>p.passage.id.startsWith("fixture")&&p.passage.level==="B1").map(p=>
-								<li key={p.passage.id}>
-									<button className="read-along-passage-btn" onClick={()=>handleSelect(p.passage,p.world)}>
-										<strong>{p.passage.title}</strong>
-										{p.passage.gloss&&<span>{p.passage.gloss}</span>}
+			null
+		}
+		<div className="read-along-worlds">
+			{/* B1 + S5: dev fixtures rendered once, guarded at build time */}
+			{devFixtures.length>0&&
+				<article className="read-along-world read-along-world-fixture" style={{"--read-along-accent":"var(--muted)"} as CSSProperties}>
+					<h2>Development Fixture</h2>
+					<section aria-labelledby="fixture-b1">
+						<h3 id="fixture-b1">B1</h3>
+						<ul>{devFixtures.map(passage=>
+							<li key={passage.id}>
+								<button className="read-along-passage-btn" onClick={()=>handleSelect(passage,DEV_FIXTURE_WORLD)}>
+									<strong>{passage.title}</strong>
+									{passage.gloss&&<span>{passage.gloss}</span>}
+								</button>
+							</li>
+						)}</ul>
+					</section>
+				</article>
+			}
+			{/* Real catalogue worlds */}
+			{catalogue.worlds.map(world=>
+				<article className="read-along-world" key={world.id} style={{"--read-along-accent":world.accent} as CSSProperties}>
+					<h2>{world.name}</h2>
+					{(["B1","B2"] as const).map(level=>{
+						const passages=world.passages.filter(passage=>passage.level===level);
+						return passages.length>0?<section key={level} aria-labelledby={`${world.id}-${level}`}>
+							<h3 id={`${world.id}-${level}`}>{level}</h3>
+							<ul>{passages.map(passage=>
+								<li key={passage.id}>
+									<button className="read-along-passage-btn" onClick={()=>handleSelect(passage,world)}>
+										<strong>{passage.title}</strong>
+										{passage.gloss&&<span>{passage.gloss}</span>}
 									</button>
 								</li>
 							)}</ul>
-						</section>
-					</article>
-				}
-				{/* Real catalogue worlds */}
-				{catalogue.worlds.map(world=>
-					<article className="read-along-world" key={world.id} style={{"--read-along-accent":world.accent} as CSSProperties}>
-						<h2>{world.name}</h2>
-						{(["B1","B2"] as const).map(level=>{
-							const passages=world.passages.filter(passage=>passage.level===level);
-							return passages.length>0?<section key={level} aria-labelledby={`${world.id}-${level}`}>
-								<h3 id={`${world.id}-${level}`}>{level}</h3>
-								<ul>{passages.map(passage=>
-									<li key={passage.id}>
-										<button className="read-along-passage-btn" onClick={()=>handleSelect(passage,world)}>
-											<strong>{passage.title}</strong>
-											{passage.gloss&&<span>{passage.gloss}</span>}
-										</button>
-									</li>
-								)}</ul>
-							</section>:null;
-						})}
-					</article>
-				)}
-			</div>
-		}
+						</section>:null;
+					})}
+				</article>
+			)}
+		</div>
 	</section>;
 }

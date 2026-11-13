@@ -34,4 +34,16 @@ export function mouthFrame(rms:number,hasMouth:boolean,reducedMotion:boolean):"i
  return "closed";
 }
 
+// S7: pure helper so tests can verify narrator frame selection without regexing the view.
+export function narratorFrame(rms:number,hasMouth:boolean,reducedMotion:boolean,playing:boolean):"idle"|"closed"|"half"|"open"{
+ return mouthFrame(rms,hasMouth,reducedMotion||!playing);
+}
+
+// S7: pure helper so tests can verify how play() rejections are classified.
+export function playErrorStatus(name:string):"idle"|"error"{
+ if(name==="AbortError")return "idle";
+ if(name==="NotAllowedError")return "idle";
+ return "error";
+}
+
 export function isSubmittableSummary(text:string):boolean{return text.trim().length>0;}
