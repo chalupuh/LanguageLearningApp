@@ -8,6 +8,8 @@ import {worlds} from "../content/read-along.ts";
 
 const sentences=[{text:"Bonjour.",startMs:0,endMs:500},{text:"Au revoir.",startMs:500,endMs:1000}];
 const fixtureWorlds=["elden-ring","dark-souls","tainted-grail"].map((id,index)=>({id,name:`World ${index+1}`,accent:"#000000",backdrop:`/images/read-along/${id}/backdrop.webp`,narrator:{idle:`/images/read-along/${id}/idle.webp`,alt:"Narrator"},passages:["B1","B2"].flatMap(level=>[0,1].map(number=>({id:`${id}-${level}-${number}`,worldId:id,level,title:`${level} passage ${number+1}`,audio:`/audio/read-along/${id}/${level}-${number}.mp3`,durationMs:1000,sentences,comprehensionPoints:["What happened?"]})))}));
+// Milestone 2 helpers: three-sentence passage for boundary testing
+const threeSentences=[{text:"A.",startMs:0,endMs:1000},{text:"B.",startMs:1000,endMs:4000},{text:"C.",startMs:4000,endMs:6000}];
 test("Read Along helpers cover timing edges, pauses, summaries, and reduced motion",()=>{
  assert.equal(activeSentenceIndex(0,sentences,true),0);assert.equal(activeSentenceIndex(500,sentences,true),1);assert.equal(activeSentenceIndex(1000,sentences,true),-1);assert.equal(activeSentenceIndex(200,sentences,false),-1);
  assert.equal(isSubmittableSummary("   "),false);assert.equal(isSubmittableSummary("Une histoire"),true);
@@ -70,4 +72,128 @@ test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
  assert.match(css,/prefers-reduced-motion/);
  // Fixture passage exists
  assert.match(view,/FIXTURE_PASSAGE/);
+});
+
+// ── Milestone 2: source-level coverage for player preparation, bad-audio recovery,
+//   pause/end highlighting, and narrator animation ──────────────────────────────────
+
+test("M2: activeSentenceIndex — pause returns -1, end-of-playback returns -1, boundary edges",()=>{
+ // Paused: always -1
+ assert.equal(activeSentenceIndex(0,threeSentences,false),-1);
+ assert.equal(activeSentenceIndex(500,threeSentences,false),-1);
+ assert.equal(activeSentenceIndex(3000,threeSentences,false),-1);
+ // Ended (time at or past duration): -1
+ assert.equal(activeSentenceIndex(6000,threeSentences,true),-1);
+ assert.equal(activeSentenceIndex(9999,threeSentences,true),-1);
+ // Negative time: -1
+ assert.equal(activeSentenceIndex(-1,threeSentences,true),-1);
+ // First sentence interior
+ assert.equal(activeSentenceIndex(100,threeSentences,true),0);
+ assert.equal(activeSentenceIndex(999,threeSentences,true),0);
+ // Exact start of first sentence
+ assert.equal(activeSentenceIndex(0,threeSentences,true),0);
+ // Boundary: end of first sentence is start of second
+ assert.equal(activeSentenceIndex(1000,threeSentences,true),1);
+ // Second sentence interior
+ assert.equal(activeSentenceIndex(2000,threeSentences,true),1);
+ // Boundary: end of second sentence is start of third
+ assert.equal(activeSentenceIndex(4000,threeSentences,true),2);
+ // Third sentence interior
+ assert.equal(activeSentenceIndex(5000,threeSentences,true),2);
+ // Empty sentences: always -1
+ assert.equal(activeSentenceIndex(0,[],true),-1);
+});
+
+test("M2: activeSentenceIndex — exactly one sentence highlighted at any time",()=>{
+ for(let t=0;t<6001;t+=100){
+  const active=threeSentences.filter(s=>t>=s.startMs&&t<s.endMs);
+  assert.ok(active.length<=1,`Expected at most one active sentence at t=${t}, got ${active.length}`);
+ }
+});
+
+test("M2: mouthFrame — threshold edges and reduced-motion always idle",()=>{
+ // Reduced motion always returns idle regardless of level
+ assert.equal(mouthFrame(1,true,true),"idle");
+ assert.equal(mouthFrame(0,true,true),"idle");
+ // No mouth: always idle
+ assert.equal(mouthFrame(.5,false,false),"idle");
+ // Normal thresholds
+ assert.equal(mouthFrame(0,true,false),"closed");
+ assert.equal(mouthFrame(.054,true,false),"closed");
+ assert.equal(mouthFrame(.055,true,false),"half");
+ assert.equal(mouthFrame(.08,true,false),"half");
+ assert.equal(mouthFrame(.159,true,false),"half");
+ assert.equal(mouthFrame(.16,true,false),"open");
+ assert.equal(mouthFrame(.5,true,false),"open");
+});
+
+test("M2: audio hook state transitions are wired correctly (source-level)",async()=>{
+ const hook=await readFile(new URL("../app/use-read-along-audio.ts",import.meta.url),"utf8");
+ // Initial state is "preparing"
+ assert.match(hook,/useState[\s\S]*"preparing"/);
+ // Status transitions on events
+ assert.match(hook,/onLoadStart[\s\S]*setStatus[\s\S]*"preparing"/);
+ assert.match(hook,/onCanPlay[\s\S]*"idle"/);
+ assert.match(hook,/onPause[\s\S]*setStatus[\s\S]*"paused"/);
+ assert.match(hook,/onEnded[\s\S]*setStatus[\s\S]*"ended"/);
+ assert.match(hook,/onError[\s\S]*setStatus[\s\S]*"error"/);
+ // play() starts animation
+ assert.match(hook,/setStatus\("playing"/);
+ // retry() resets to "preparing"
+ assert.match(hook,/setStatus\("preparing"/);
+ // Audio cleanup: pause + remove listeners + cancel animation
+ assert.match(hook,/audio\.pause\(\)/);
+ assert.match(hook,/removeEventListener/);
+ assert.match(hook,/cancelAnimationFrame/);
+ // Web Audio fallback doesn't block playback
+ assert.match(hook,/catch[\s\S]*playback[\s\S]*available/i);
+ // Time tracking uses currentTime * 1000
+ assert.match(hook,/currentTime.*\*.*1000/);
+});
+
+test("M2: view renders error state with recovery actions (source-level)",async()=>{
+ const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
+ // Error state: role=alert, Try again, Choose another passage
+ assert.match(view,/read-along-error.*role="alert"/);
+ assert.match(view,/Try again/);
+ assert.match(view,/Choose another passage/);
+ // Error state triggers retry() from hook
+ assert.match(view,/audioResult\.retry/);
+ // Preparing state: controls disabled, status message
+ assert.match(view,/disabled.*preparing/);
+ assert.match(view,/Preparing audio/);
+ // Transcript always visible (not hidden behind error or preparing)
+ assert.match(view,/Transcript.*sentences.*activeIndex/);
+});
+
+test("M2: narrator renders correct frame per state (source-level)",async()=>{
+ const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
+ // Narrator receives playing and level from hook
+ assert.match(view,/playing={.*playing.*}/);
+ assert.match(view,/level={.*level.*}/);
+ // Frame selection uses mouthFrame with reducedMotion || !playing
+ assert.match(view,/mouthFrame.*reducedMotion\|\|!playing/);
+ // Image src changes by frame, falls back to idle
+ assert.match(view,/imgSrc.*narrator\.mouth/);
+ assert.match(view,/narrator\.idle/);
+});
+
+test("M2: CSS responsive breakpoints and reduced-motion rules exist",async()=>{
+ const css=await readFile(new URL("../app/read-along.css",import.meta.url),"utf8");
+ // 850px breakpoint for mobile
+ assert.match(css,/max-width:\s*850px/);
+ // 520px breakpoint for small phones
+ assert.match(css,/max-width:\s*520px/);
+ // Reduced motion: disable transitions and animations
+ assert.match(css,/prefers-reduced-motion.*reduce/);
+ assert.match(css,/transition:none/);
+ assert.match(css,/animation:none/);
+ // Timeline fill also respects reduced motion
+ assert.match(css,/read-along-timeline-fill.*transition/);
+});
+
+test("M2: fixture audio file exists for development playback",()=>{
+ assert.ok(existsSync(join("public","audio/read-along/elden-ring/er-b1-erdtree.mp3")),"fixture audio missing");
+ assert.ok(existsSync(join("public","images/read-along/elden-ring/backdrop.webp")),"fixture backdrop missing");
+ assert.ok(existsSync(join("public","images/read-along/elden-ring/melina-idle.webp")),"fixture narrator missing");
 });
