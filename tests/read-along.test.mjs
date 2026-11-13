@@ -34,3 +34,40 @@ test("Read Along real catalogue is valid and all referenced assets exist",()=>{
   for(const assetPath of assetPaths)assert.ok(existsSync(join("public",assetPath)),`missing asset: ${assetPath}`);
  }
 });
+test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
+ const [view,hook,css]=await Promise.all([readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8"),readFile(new URL("../app/use-read-along-audio.ts",import.meta.url),"utf8"),readFile(new URL("../app/read-along.css",import.meta.url),"utf8")]);
+ // Hook exports and structure
+ assert.match(hook,/export function useReadAlongAudio/);
+ assert.match(hook,/AudioStatus/);assert.match(hook,/status.*playing.*timeMs.*level/);
+ assert.match(hook,/play\s*[:(]/);assert.match(hook,/pause\s*[:(]/);assert.match(hook,/retry\s*[:(]/);
+ assert.match(hook,/AudioContext/);assert.match(hook,/createAnalyser/);assert.match(hook,/requestAnimationFrame/);
+ assert.match(hook,/"preparing"/);assert.match(hook,/"error"/);assert.match(hook,/"ended"/);
+ // View wires hook and logic
+ assert.match(view,/useReadAlongAudio/);assert.match(view,/activeSentenceIndex/);assert.match(view,/mouthFrame/);
+ assert.match(view,/PassagePlayer/);
+ // Transcript with aria-current highlighting
+ assert.match(view,/aria-current/);assert.match(view,/read-along-transcript-active/);
+ // Player controls
+ assert.match(view,/read-along-play/);assert.match(view,/read-along-pause/);
+ assert.match(view,/Play passage/);assert.match(view,/Pause passage/);
+ // Audio states in view
+ assert.match(view,/Preparing audio/);assert.match(view,/disabled/);
+ assert.match(view,/read-along-error/);assert.match(view,/Choose another passage/);
+ assert.match(view,/"preparing"/);assert.match(view,/"error"/);
+ // Narrator
+ assert.match(view,/read-along-narrator/);assert.match(view,/read-along-narrator-img/);
+ assert.match(view,/reducedMotion/);assert.match(view,/prefers-reduced-motion/);
+ assert.match(view,/reducedMotion\|\|!playing/);
+ // CSS custom properties
+ assert.match(view,/--read-along-accent/);assert.match(view,/--read-along-backdrop/);
+ // CSS classes
+ assert.match(css,/\.read-along-player/);assert.match(css,/\.read-along-stage/);
+ assert.match(css,/\.read-along-timeline/);assert.match(css,/\.read-along-controls/);
+ assert.match(css,/\.read-along-transcript/);assert.match(css,/\.read-along-narrator/);
+ assert.match(css,/\.read-along-preparing/);assert.match(css,/\.read-along-error/);
+ assert.match(css,/\.read-along-transcript-active/);
+ assert.match(css,/--read-along-accent/);assert.match(css,/--read-along-backdrop/);
+ assert.match(css,/prefers-reduced-motion/);
+ // Fixture passage exists
+ assert.match(view,/FIXTURE_PASSAGE/);
+});

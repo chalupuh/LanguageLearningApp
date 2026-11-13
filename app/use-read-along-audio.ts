@@ -1,0 +1,149 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+type AudioStatus = "idle" | "preparing" | "playing" | "paused" | "ended" | "error";
+
+interface UseReadAlongAudioOptions {
+  audioSrc: string;
+  durationMs: number;
+}
+
+interface UseReadAlongAudioReturn {
+  status: AudioStatus;
+  playing: boolean;
+  timeMs: number;
+  level: number;
+  play: () => void;
+  pause: () => void;
+  retry: () => void;
+}
+
+export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOptions): UseReadAlongAudioReturn {
+  const [status, setStatus] = useState<AudioStatus>("preparing");
+  const [timeMs, setTimeMs] = useState(0);
+  const [level, setLevel] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const contextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const tickRef = useRef<() => void>(() => {});
+
+  const stopAnimation = useCallback(() => {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    const audio = new Audio(audioSrc);
+    audio.preload = "auto";
+    audioRef.current = audio;
+    const onLoadStart = () => {
+      setStatus("preparing");
+      setTimeMs(0);
+      setLevel(0);
+    };
+    const onCanPlay = () => setStatus((current) => current === "preparing" ? "idle" : current);
+    const onPause = () => {
+      if (!audio.ended) {
+        stopAnimation();
+        setLevel(0);
+        setStatus("paused");
+      }
+    };
+    const onEnded = () => {
+      stopAnimation();
+      setTimeMs(durationMs);
+      setLevel(0);
+      setStatus("ended");
+    };
+    const onError = () => {
+      stopAnimation();
+      setTimeMs(0);
+      setLevel(0);
+      setStatus("error");
+    };
+    tickRef.current = () => {
+      if (audio.paused) return;
+      setTimeMs(Math.floor(audio.currentTime * 1000));
+      const analyser = analyserRef.current;
+      if (analyser) {
+        const samples = new Float32Array(analyser.fftSize);
+        analyser.getFloatTimeDomainData(samples);
+        const meanSquare = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
+        setLevel(Math.sqrt(meanSquare));
+      }
+      frameRef.current = requestAnimationFrame(tickRef.current);
+    };
+
+    audio.addEventListener("loadstart", onLoadStart);
+    audio.addEventListener("canplay", onCanPlay);
+    audio.addEventListener("pause", onPause);
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("error", onError);
+    audio.load();
+
+    return () => {
+      stopAnimation();
+      audio.pause();
+      audio.removeEventListener("loadstart", onLoadStart);
+      audio.removeEventListener("canplay", onCanPlay);
+      audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onError);
+      if (audioRef.current === audio) audioRef.current = null;
+    };
+  }, [audioSrc, durationMs, stopAnimation]);
+
+  const play = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.ended) {
+      audio.currentTime = 0;
+      setTimeMs(0);
+    }
+
+    if (!contextRef.current) {
+      try {
+        const context = new AudioContext();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 2048;
+        const source = context.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(context.destination);
+        contextRef.current = context;
+        analyserRef.current = analyser;
+      } catch {
+        // Playback remains available when Web Audio is unavailable.
+      }
+    } else if (contextRef.current.state === "suspended") {
+      void contextRef.current.resume();
+    }
+
+    void audio.play().then(() => {
+      if (!audio.paused) {
+        setStatus("playing");
+        stopAnimation();
+        frameRef.current = requestAnimationFrame(tickRef.current);
+      }
+    }).catch(() => setStatus("error"));
+  }, [stopAnimation]);
+
+  const pause = useCallback(() => audioRef.current?.pause(), []);
+
+  const retry = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    stopAnimation();
+    audio.pause();
+    audio.currentTime = 0;
+    setTimeMs(0);
+    setLevel(0);
+    setStatus("preparing");
+    audio.load();
+  }, [stopAnimation]);
+
+  return { status, playing: status === "playing", timeMs, level, play, pause, retry };
+}
