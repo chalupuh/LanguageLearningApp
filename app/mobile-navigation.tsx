@@ -1,10 +1,11 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {readAlongLabel} from "./read-along-navigation";
 
 export type MobileDestination="today"|"swedish"|"spanish"|"library"|"games"|"readalong"|"handsfree"|"calendar"|"progress"|"about";
 
 const icons:Record<MobileDestination,string>={today:"⌂",swedish:"Å",spanish:"Ñ",library:"◫",games:"✦",readalong:"♫",handsfree:"◖",calendar:"□",progress:"↗",about:"i"};
-const labels:Record<MobileDestination,string>={today:"Today",swedish:"Learn",spanish:"Learn",library:"Library",games:"Games",readalong:"Read Along",handsfree:"Hands-free",calendar:"Calendar",progress:"Progress",about:"About"};
+const labels:Record<MobileDestination,string>={today:"Today",swedish:"Learn",spanish:"Learn",library:"Library",games:"Games",readalong:readAlongLabel,handsfree:"Hands-free",calendar:"Calendar",progress:"Progress",about:"About"};
 
 export default function MobileNavigation({language,view,onNavigate}:{language:"fr"|"sv"|"es";view:string;onNavigate:(destination:MobileDestination)=>void}){
  const [moreOpen,setMoreOpen]=useState(false);const moreButton=useRef<HTMLButtonElement|null>(null),sheet=useRef<HTMLDivElement|null>(null);

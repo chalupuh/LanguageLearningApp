@@ -22,9 +22,9 @@ test("Read Along catalogue validation accepts empty and complete inline catalogu
  }
 });
 test("Read Along shell dynamically imports the catalogue and includes recovery states",async()=>{
- const [view,page,mobile]=await Promise.all([readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8"),readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/mobile-navigation.tsx",import.meta.url),"utf8")]);
+ const [view,page,mobile,navigation]=await Promise.all([readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8"),readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/mobile-navigation.tsx",import.meta.url),"utf8"),readFile(new URL("../app/read-along-navigation.ts",import.meta.url),"utf8")]);
  assert.match(view,/import\("\.\.\/content\/read-along"\)/);assert.match(view,/aria-busy="true"/);assert.match(view,/Loading Read Along/);assert.match(view,/Read Along is being prepared/);assert.doesNotMatch(view,/aria-live="polite"/);assert.match(view,/passages\.length>0/);assert.match(view,/Try again/);assert.match(view,/Back to Today/);
- assert.match(page,/target==="readalong"&&language==="fr"/);assert.match(page,/readalong"\?"Read Along"/);assert.match(mobile,/readalong:"Read Along"/);
+ assert.match(page,/target==="readalong"&&language==="fr"/);assert.match(page,/readalong"\?readAlongLabel/);assert.match(mobile,/readalong:readAlongLabel/);assert.match(navigation,/export const readAlongLabel="Read Along"/);
 });
 test("Read Along real catalogue is valid and all referenced assets exist",()=>{
  assert.deepEqual(validateCatalogue(worlds),[]);
