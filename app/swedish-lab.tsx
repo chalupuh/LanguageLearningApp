@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import SwedishWordHelp from "./swedish-word-help";
 import {swedishDailyMinutes,swedishDictations,swedishFoundations,swedishListeningLadders,swedishMissions,swedishNouns,swedishSentences,swedishSounds} from "../content/swedish-lab";
 import {dailySwedishIndex,evaluateSwedishDictation,sentenceAnswerIsCorrect,type SwedishLabState} from "../lib/swedish-lab";
@@ -20,7 +20,7 @@ function useLabAudio(loadAudio:(text:string)=>Promise<Blob>){
  return {play,stop,active,busy,error};
 }
 
-export default function SwedishLab({completedLessons,state,onChange,onLesson,loadAudio,syncState}:{completedLessons:string[];state:SwedishLabState;onChange:(state:SwedishLabState)=>void;onLesson:(id:string)=>void;loadAudio:(text:string)=>Promise<Blob>;syncState:"local"|"syncing"|"synced"|"unsaved"}){
+export default function SwedishLab({starter,completedLessons,state,onChange,onLesson,loadAudio,syncState}:{starter:ReactNode;completedLessons:string[];state:SwedishLabState;onChange:(state:SwedishLabState)=>void;onLesson:(id:string)=>void;loadAudio:(text:string)=>Promise<Blob>;syncState:"local"|"syncing"|"synced"|"unsaved"}){
  const [section,setSection]=useState<Section>("path"),[soundMode,setSoundMode]=useState<SoundMode>("pairs");
  const audio=useLabAudio(loadAudio);const date=today(),daily=swedishDailyMinutes[dailySwedishIndex(date,swedishDailyMinutes.length)],minuteDone=state.dailyMinuteDates.includes(date);
  const completeActivity=(id:string)=>onChange({...state,completedActivityIds:addUnique(state.completedActivityIds,id)});
@@ -31,7 +31,8 @@ export default function SwedishLab({completedLessons,state,onChange,onLesson,loa
  const progress=Math.round((lessonCount+activityDone+state.masteredNounIds.length+state.completedMissionIds.length)/(12+activityTotal+swedishNouns.length+swedishMissions.length)*100);
  const go=(next:Section)=>{audio.stop();setSection(next);window.scrollTo({top:0,behavior:"smooth"})};
  return <section className="swedish-lab" data-phrase-source="swedish-lab" aria-labelledby="swedish-lab-title">
-  <header className="swedish-lab-hero"><div><p className="eyebrow">Swedish · A1 beginner lab</p><h1 id="swedish-lab-title">Build a small Swedish life.</h1><p>Learn the words you need, hear what makes Swedish sound Swedish, then use it in a situation. Each activity is short enough to repeat.</p><div className="lab-sync"><span>{syncState==="synced"?"✓ Saved with your Swedish progress":syncState==="syncing"?"Saving progress…":syncState==="unsaved"?"Not saved · keep this tab open and export from Today":"Progress saved on this device · waiting to sync"}</span><span>{progress}% explored</span></div></div><div className="lab-hero-mark" aria-hidden="true"><span>å</span><small>en början</small></div></header>
+  <header className="swedish-lab-hero"><div><p className="eyebrow">Swedish · Beginner</p><h1 id="swedish-lab-title">Learn Swedish</h1><p>Learn the words you need, hear what makes Swedish sound Swedish, then use it in a situation. Each activity is short enough to repeat.</p><div className="lab-sync"><span>{syncState==="synced"?"✓ Saved with your Swedish progress":syncState==="syncing"?"Saving progress…":syncState==="unsaved"?"Not saved · keep this tab open and export from Today":"Progress saved on this device · waiting to sync"}</span><span>{progress}% explored</span></div></div><div className="lab-hero-mark" aria-hidden="true"><span>å</span><small>en början</small></div></header>
+  {section==="path"&&starter}
   <nav className="lab-nav" aria-label="Swedish Lab sections">{([{id:"path",label:"Path",sub:"What to learn"},{id:"words",label:"Build",sub:"Sentences & nouns"},{id:"sounds",label:"Hear",sub:"Sounds & dictation"},{id:"missions",label:"Use",sub:"Real-life missions"}] as const).map(item=><button key={item.id} className={section===item.id?"active":""} aria-current={section===item.id?"page":undefined} onClick={()=>go(item.id)}><span>{item.label}</span><small>{item.sub}</small></button>)}</nav>
   {audio.error&&<p className="lab-error" role="alert">{audio.error}</p>}
   {section==="path"&&<PathSection completedLessons={completedLessons} daily={daily} minuteDone={minuteDone} onCompleteMinute={completeMinute} onLesson={onLesson} play={audio.play} busy={audio.busy}/>} 

@@ -1,8 +1,11 @@
+import { readSwedishStarter, type SwedishStarterProgress } from "./swedish-starter.ts";
+
 export type SwedishLabState={
   completedActivityIds:string[];
   masteredNounIds:string[];
   dailyMinuteDates:string[];
   completedMissionIds:string[];
+  starter?: SwedishStarterProgress;
 };
 
 export const emptySwedishLabState:SwedishLabState={completedActivityIds:[],masteredNounIds:[],dailyMinuteDates:[],completedMissionIds:[]};
@@ -16,6 +19,7 @@ export function validSwedishLabState(value:unknown):SwedishLabState{
     masteredNounIds:strings(state.masteredNounIds,40),
     dailyMinuteDates:strings(state.dailyMinuteDates,400).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)),
     completedMissionIds:strings(state.completedMissionIds,20),
+    ...(state.starter ? { starter: readSwedishStarter(state.starter) } : {}),
   };
 }
 
