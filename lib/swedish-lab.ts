@@ -34,6 +34,18 @@ export function evaluateSwedishDictation(input:string,answer:string):"correct"|"
   return "retry";
 }
 
+export function swedishDictationLetterCorrections(input: string, answer: string) {
+  if (evaluateSwedishDictation(input, answer) !== "marks") return [];
+  const entered = normalizeSwedish(input).split(" ");
+  return normalizeSwedish(answer).split(" ").flatMap((word, wordIndex) => {
+    const letters = Array.from(entered[wordIndex] ?? "");
+    return Array.from(word).flatMap((expected, index) => {
+      const actual = letters[index];
+      return actual && actual !== expected ? [{ actual, expected, word }] : [];
+    });
+  });
+}
+
 export function sentenceAnswerIsCorrect(tokens:string[],answers:readonly (readonly string[])[]){
   const candidate=normalizeSwedish(tokens.join(" "));
   return answers.some(answer=>normalizeSwedish(answer.join(" "))===candidate);

@@ -1,8 +1,9 @@
 "use client";
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {useEffect,useRef,useState,type Dispatch,type ReactNode,type SetStateAction} from "react";
 import SwedishWordHelp from "./swedish-word-help";
+import { Dictation, SoundPairs, SwedishPlayback, type SwedishLabAudio } from "./swedish-listening-exercises";
 import {swedishDailyMinutes,swedishDictations,swedishFoundations,swedishListeningLadders,swedishMissions,swedishNouns,swedishSentences,swedishSounds} from "../content/swedish-lab";
-import {dailySwedishIndex,evaluateSwedishDictation,sentenceAnswerIsCorrect,type SwedishLabState} from "../lib/swedish-lab";
+import {dailySwedishIndex,sentenceAnswerIsCorrect,type SwedishLabState} from "../lib/swedish-lab";
 
 type Section="path"|"words"|"sounds"|"missions";
 type SoundMode="pairs"|"ladder"|"dictation";
@@ -10,20 +11,81 @@ type SoundMode="pairs"|"ladder"|"dictation";
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function addUnique(items:string[],item:string){return items.includes(item)?items:[...items,item]}
 
-function useLabAudio(loadAudio:(text:string)=>Promise<Blob>){
- const ref=useRef<HTMLAudioElement|null>(null),url=useRef("");const [active,setActive]=useState(""),[busy,setBusy]=useState(""),[error,setError]=useState("");
- useEffect(()=>()=>{ref.current?.pause();if(url.current)URL.revokeObjectURL(url.current)},[]);
- const generation=useRef(0),alive=useRef(true);
- useEffect(()=>{alive.current=true;return()=>{alive.current=false;generation.current++;}},[]);
- const stop=()=>{generation.current++;ref.current?.pause();setActive("");setBusy("")};
- const play=async(text:string,rate=1)=>{if(active===text&&ref.current&&!ref.current.paused){if(ref.current.playbackRate!==rate){ref.current.playbackRate=rate;return}stop();return}stop();const attempt=generation.current;setBusy(text);setError("");try{const blob=await loadAudio(text);if(!alive.current||attempt!==generation.current)return;if(url.current)URL.revokeObjectURL(url.current);url.current=URL.createObjectURL(blob);const audio=new Audio(url.current);ref.current=audio;audio.preservesPitch=true;audio.playbackRate=rate;audio.onended=()=>setActive("");audio.onerror=()=>{setActive("");setError("The Swedish voice is temporarily unavailable.")};await audio.play();if(alive.current&&attempt===generation.current)setActive(text);else audio.pause()}catch{if(alive.current&&attempt===generation.current)setError("The Swedish voice is temporarily unavailable.")}finally{if(alive.current&&attempt===generation.current)setBusy("")}};
- return {play,stop,active,busy,error};
+function useLabAudio(loadAudio: (text: string) => Promise<Blob>) {
+  const player = useRef<HTMLAudioElement | null>(null);
+  const url = useRef("");
+  const generation = useRef(0);
+  const [playing, setPlaying] = useState({ id: "", rate: 1 });
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => () => {
+    generation.current++;
+    player.current?.pause();
+    if (url.current) URL.revokeObjectURL(url.current);
+  }, []);
+
+  function stop() {
+    generation.current++;
+    player.current?.pause();
+    setPlaying({ id: "", rate: 1 });
+    setBusy("");
+    setError("");
+  }
+
+  const play: SwedishLabAudio["play"] = async (text, rate = 1, options) => {
+    const id = options?.id ?? text;
+    const current = player.current;
+    if (playing.id === id && current && !current.paused) {
+      if (current.playbackRate === rate) stop();
+      else {
+        current.playbackRate = rate;
+        setPlaying({ id, rate });
+      }
+      return;
+    }
+
+    stop();
+    const attempt = generation.current;
+    setBusy(id);
+    const failed = () => {
+      if (attempt !== generation.current) return;
+      setPlaying({ id: "", rate: 1 });
+      setError("Swedish audio couldn’t play. Try again or use the text option.");
+    };
+    try {
+      const blob = await loadAudio(text);
+      if (attempt !== generation.current) return;
+      if (url.current) URL.revokeObjectURL(url.current);
+      url.current = URL.createObjectURL(blob);
+      const audio = new Audio(url.current);
+      player.current = audio;
+      audio.preservesPitch = true;
+      audio.playbackRate = rate;
+      audio.onended = () => {
+        if (attempt === generation.current) setPlaying({ id: "", rate: 1 });
+      };
+      audio.onerror = failed;
+      await audio.play();
+      if (attempt === generation.current) {
+        setPlaying({ id, rate });
+        options?.onStart?.();
+      } else audio.pause();
+    } catch {
+      failed();
+    } finally {
+      if (attempt === generation.current) setBusy("");
+    }
+  };
+
+  return { play, stop, active: playing.id, activeRate: playing.rate, busy, error };
 }
 
-export default function SwedishLab({starter,completedLessons,state,onChange,onLesson,loadAudio,syncState}:{starter:ReactNode;completedLessons:string[];state:SwedishLabState;onChange:(state:SwedishLabState)=>void;onLesson:(id:string)=>void;loadAudio:(text:string)=>Promise<Blob>;syncState:"local"|"syncing"|"synced"|"unsaved"}){
+export default function SwedishLab({starter,completedLessons,state,onChange,onLesson,loadAudio,syncState}:{starter:ReactNode;completedLessons:string[];state:SwedishLabState;onChange:Dispatch<SetStateAction<SwedishLabState>>;onLesson:(id:string)=>void;loadAudio:(text:string)=>Promise<Blob>;syncState:"local"|"syncing"|"synced"|"unsaved"}){
  const [section,setSection]=useState<Section>("path"),[soundMode,setSoundMode]=useState<SoundMode>("pairs");
  const audio=useLabAudio(loadAudio);const date=today(),daily=swedishDailyMinutes[dailySwedishIndex(date,swedishDailyMinutes.length)],minuteDone=state.dailyMinuteDates.includes(date);
- const completeActivity=(id:string)=>onChange({...state,completedActivityIds:addUnique(state.completedActivityIds,id)});
+ const completeActivity=(id:string)=>onChange(current=>current.completedActivityIds.includes(id)
+   ? current : {...current,completedActivityIds:addUnique(current.completedActivityIds,id)});
  const completeMinute=()=>onChange({...state,dailyMinuteDates:addUnique(state.dailyMinuteDates,date),completedActivityIds:addUnique(state.completedActivityIds,daily.id)});
  const lessonCount=swedishFoundations.flatMap(unit=>unit.lessonIds).filter(id=>completedLessons.includes(id)).length;
  const activityTotal=swedishSentences.length+swedishSounds.length+swedishListeningLadders.length+swedishDictations.length;
@@ -37,7 +99,7 @@ export default function SwedishLab({starter,completedLessons,state,onChange,onLe
   {audio.error&&<p className="lab-error" role="alert">{audio.error}</p>}
   {section==="path"&&<PathSection completedLessons={completedLessons} daily={daily} minuteDone={minuteDone} onCompleteMinute={completeMinute} onLesson={onLesson} play={audio.play} busy={audio.busy}/>} 
   {section==="words"&&<WordsSection state={state} onChange={onChange} completeActivity={completeActivity}/>} 
-  {section==="sounds"&&<SoundsSection state={state} mode={soundMode} setMode={setSoundMode} completeActivity={completeActivity} play={audio.play} active={audio.active} busy={audio.busy}/>} 
+  {section==="sounds"&&<SoundsSection state={state} mode={soundMode} setMode={mode=>{audio.stop();setSoundMode(mode)}} completeActivity={completeActivity} audio={audio}/>}
   {section==="missions"&&<MissionsSection state={state} onChange={onChange} play={audio.play} busy={audio.busy}/>} 
  </section>
 }
@@ -72,28 +134,24 @@ function bankOrderFor(length:number,seed:number){
  const order=Array.from({length},(_,index)=>index);if(length<2)return order;const pivot=(seed*2+1)%length;return [...order.slice(pivot),...order.slice(0,pivot)].reverse();
 }
 
-function SoundsSection({state,mode,setMode,completeActivity,play,active,busy}:{state:SwedishLabState;mode:SoundMode;setMode:(mode:SoundMode)=>void;completeActivity:(id:string)=>void;play:(text:string,rate?:number)=>void;active:string;busy:string}){
- return <div className="lab-section"><div className="lab-section-heading"><div><p className="eyebrow">Hear</p><h2>Train the contrast, not an accent score.</h2></div><p>These activities help you notice Swedish. They do not diagnose pronunciation from a microphone.</p></div><div className="sound-mode" role="tablist" aria-label="Listening activity">{([{id:"pairs",label:"Sound pairs"},{id:"ladder",label:"Transcript ladder"},{id:"dictation",label:"Dictation"}] as const).map(item=><button role="tab" aria-selected={mode===item.id} key={item.id} onClick={()=>setMode(item.id)}>{item.label}</button>)}</div>
-  {mode==="pairs"&&<SoundPairs state={state} completeActivity={completeActivity} play={play} busy={busy}/>} 
-  {mode==="ladder"&&<ListeningLadder state={state} completeActivity={completeActivity} play={play} busy={busy}/>} 
-  {mode==="dictation"&&<Dictation state={state} completeActivity={completeActivity} play={play} active={active} busy={busy}/>} 
+function SoundsSection({state,mode,setMode,completeActivity,audio}:{
+ state:SwedishLabState;mode:SoundMode;setMode:(mode:SoundMode)=>void;completeActivity:(id:string)=>void;audio:SwedishLabAudio;
+}){
+ const options = [{id:"pairs",label:"Sound pairs"},{id:"ladder",label:"Listen and reveal"},{id:"dictation",label:"Dictation"}] as const;
+ return <div className="lab-section">
+  <div className="lab-section-heading"><div><h2>Listening practice</h2><p>Compare sounds, get help with a transcript, or type what you hear.</p></div></div>
+  <div className="sound-mode" role="group" aria-label="Listening activity">
+   {options.map(item=><button aria-pressed={mode===item.id} key={item.id} onClick={()=>{if(item.id!==mode)setMode(item.id)}}>{item.label}</button>)}
+  </div>
+  {mode==="pairs"&&<SoundPairs audio={audio} completed={state.completedActivityIds} onComplete={completeActivity}/>}
+  {mode==="ladder"&&<ListeningLadder state={state} completeActivity={completeActivity} audio={audio}/>}
+  {mode==="dictation"&&<Dictation audio={audio} completed={state.completedActivityIds} onComplete={completeActivity}/>}
  </div>
 }
 
-function SoundPairs({state,completeActivity,play,busy}:{state:SwedishLabState;completeActivity:(id:string)=>void;play:(text:string,rate?:number)=>void;busy:string}){
- const [index,setIndex]=useState(0),[choice,setChoice]=useState("");const item=swedishSounds[index];
- return <article className="sound-practice"><header><div><span>Sound {index+1} of {swedishSounds.length}</span><strong>{item.focus}</strong></div><small>{state.completedActivityIds.includes(item.id)?"✓ noticed":"Listen, then choose"}</small></header><div className="sound-buttons"><ListenButton text={item.left} play={play} busy={busy} label={item.left}/><ListenButton text={item.right} play={play} busy={busy} label={item.right}/></div><h3>{item.prompt}</h3><div className="choice-row">{[item.left,item.right].map(word=><button key={word} className={choice===word?word===item.answer?"right":"wrong":""} onClick={()=>{setChoice(word);if(word===item.answer)completeActivity(item.id)}}>{word}</button>)}</div>{choice&&<div className="sound-tip" role="status"><strong>{choice===item.answer?"Yes—listen once more.":`Listen again for ${item.answer}.`}</strong><p>{item.tip}</p></div>}<button className="lab-primary" onClick={()=>{setIndex(value=>(value+1)%swedishSounds.length);setChoice("")}}>Next contrast →</button></article>
-}
-
-function ListeningLadder({state,completeActivity,play,busy}:{state:SwedishLabState;completeActivity:(id:string)=>void;play:(text:string,rate?:number)=>void;busy:string}){
+function ListeningLadder({state,completeActivity,audio}:{state:SwedishLabState;completeActivity:(id:string)=>void;audio:SwedishLabAudio}){
  const [index,setIndex]=useState(0),[level,setLevel]=useState(0);const item=swedishListeningLadders[index];
- return <article className="ladder-practice"><header><span>Passage {index+1} of {swedishListeningLadders.length}</span><small>{state.completedActivityIds.includes(item.id)?"✓ heard":"Use only the help you need"}</small></header><h3>Listen before you read.</h3><ListenButton text={item.audio} play={play} busy={busy}/><ol><li className={level>=0?"open":""}><span>1</span><div><strong>Audio only</strong><p>Catch the situation and any words you know.</p></div></li><li className={level>=1?"open":""}><span>2</span><div><strong>Letter clues</strong>{level>=1?<p className="swedish-text">{item.hint}</p>:<button onClick={()=>setLevel(1)}>Show a small hint</button>}</div></li><li className={level>=2?"open":""}><span>3</span><div><strong>Full sentence</strong>{level>=2?<><p className="swedish-text">{item.audio}</p><em>{item.translation}</em></>:<button onClick={()=>{setLevel(2);completeActivity(item.id)}}>Reveal transcript</button>}</div></li></ol><button className="lab-primary" onClick={()=>{setIndex(value=>(value+1)%swedishListeningLadders.length);setLevel(0)}}>Next passage →</button></article>
-}
-
-function Dictation({state,completeActivity,play,busy}:{state:SwedishLabState;completeActivity:(id:string)=>void;play:(text:string,rate?:number)=>void;active:string;busy:string}){
- const [index,setIndex]=useState(0),[input,setInput]=useState(""),[result,setResult]=useState<""|"correct"|"marks"|"retry">(""),[answerVisible,setAnswerVisible]=useState(false);const item=swedishDictations[index];
- const check=()=>{const next=evaluateSwedishDictation(input,item.text);setResult(next);setAnswerVisible(false);if(next==="correct")completeActivity(item.id)};
- return <article className="dictation-practice"><header><span>Dictation {index+1} of {swedishDictations.length}</span><small>{state.completedActivityIds.includes(item.id)?"✓ written":"Listen as often as you need"}</small></header><h3>Type what you hear.</h3><ListenButton text={item.text} play={play} busy={busy}/><label htmlFor="swedish-dictation">Your Swedish</label><textarea id="swedish-dictation" value={input} onChange={event=>{setInput(event.target.value);setResult("");setAnswerVisible(false)}} placeholder="Skriv på svenska…"/><div className="special-letters" aria-label="Swedish letters">{["å","ä","ö","Å","Ä","Ö"].map(letter=><button key={letter} onClick={()=>setInput(value=>value+letter)}>{letter}</button>)}</div>{result&&<div className={`dictation-result ${result}`} role="status">{result==="correct"?<><strong>Precis! You heard and spelled it.</strong><p>{item.meaning}</p></>:result==="marks"?<><strong>Your listening is right; check the Swedish marks.</strong><p>Compare Å, Ä, and Ö: <b>{item.text}</b></p></>:<><strong>One more listen.</strong><p>{answerVisible?<><b>{item.text}</b><br/>{item.meaning}</>:"Use the rhythm and word boundaries before revealing the answer."}</p>{!answerVisible&&<button onClick={()=>setAnswerVisible(true)}>Show the sentence</button>}</>}</div>}<footer>{result==="correct"?<button className="lab-primary" onClick={()=>{setIndex(value=>(value+1)%swedishDictations.length);setInput("");setResult("");setAnswerVisible(false)}}>Next dictation →</button>:<button className="lab-primary" disabled={!input.trim()} onClick={check}>Check what I heard</button>}</footer></article>
+ return <article className="ladder-practice"><header><span>Passage {index+1} of {swedishListeningLadders.length}</span><small>{state.completedActivityIds.includes(item.id)?"✓ heard":"Use only the help you need"}</small></header><h3>Listen before you read.</h3><SwedishPlayback audio={audio} id={item.id} label="passage" onPlay={rate=>void audio.play(item.audio,rate,{id:item.id})}/><ol><li className={level>=0?"open":""}><span>1</span><div><strong>Audio only</strong><p>Catch the situation and any words you know.</p></div></li><li className={level>=1?"open":""}><span>2</span><div><strong>Letter clues</strong>{level>=1?<p className="swedish-text" lang="sv">{item.hint}</p>:<button onClick={()=>setLevel(1)}>Show a small hint</button>}</div></li><li className={level>=2?"open":""}><span>3</span><div><strong>Full sentence</strong>{level>=2?<><p className="swedish-text" lang="sv">{item.audio}</p><em>{item.translation}</em></>:<button onClick={()=>{setLevel(2);completeActivity(item.id)}}>Reveal transcript</button>}</div></li></ol><button className="lab-primary" onClick={()=>{audio.stop();setIndex(value=>(value+1)%swedishListeningLadders.length);setLevel(0)}}>Next passage →</button></article>
 }
 
 function MissionsSection({state,onChange,play,busy}:{state:SwedishLabState;onChange:(state:SwedishLabState)=>void;play:(text:string,rate?:number)=>void;busy:string}){

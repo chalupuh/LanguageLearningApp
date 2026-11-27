@@ -35,14 +35,14 @@ export const swedishNouns = [
 ] as const;
 
 export const swedishSounds = [
-  {id:"i-y",focus:"i / y",left:"sil",right:"syl",prompt:"Which word means awl?",answer:"syl",tip:"For y, keep the tongue forward like i while rounding the lips."},
-  {id:"u-o",focus:"u / o",left:"ful",right:"folk",prompt:"Which word means ugly?",answer:"ful",tip:"Swedish u is a tight rounded sound; it is not the English oo."},
-  {id:"a-a",focus:"a / å",left:"tak",right:"tåk",prompt:"Which real word means roof?",answer:"tak",tip:"å is usually rounder and closer to the vowel in English ‘more’."},
-  {id:"a-e",focus:"ä / e",left:"här",right:"herre",prompt:"Which word means here?",answer:"här",tip:"ä is an open front vowel. Let the jaw drop a little more than for e."},
-  {id:"long-short",focus:"long / short vowel",left:"glas",right:"glass",prompt:"Which word means ice cream?",answer:"glass",tip:"A doubled consonant usually signals a shorter vowel before it."},
-  {id:"sj",focus:"sj sound",left:"sju",right:"tu",prompt:"Which word is seven?",answer:"sju",tip:"The sj sound varies by speaker. First learn to recognize it as one sound family."},
-  {id:"tj",focus:"tj sound",left:"kyrka",right:"gurka",prompt:"Which word means church?",answer:"kyrka",tip:"The soft k before y is light and hissy, with the tongue near the front."},
-  {id:"stress",focus:"word stress",left:"banan",right:"bananen",prompt:"Which form means the banana?",answer:"bananen",tip:"Listen for the stressed syllable and the smaller rise-fall that follows it."},
+  {id:"long-short",focus:"Long and short vowels",examples:[{word:"glas",meaning:"glass"},{word:"glass",meaning:"ice cream"}],tip:"Listen for the longer vowel in glas and the longer s in glass."},
+  {id:"i-y",focus:"i and y",examples:[{word:"sil",meaning:"strainer"},{word:"syl",meaning:"awl"}],tip:"The tongue stays forward in both words. Notice the rounded lips for y."},
+  {id:"u-o",focus:"u and o",examples:[{word:"mus",meaning:"mouse"},{word:"mos",meaning:"mash"}],tip:"Both vowels are rounded. Listen to the middle of each word."},
+  {id:"a-a",focus:"a and å",examples:[{word:"mal",meaning:"moth"},{word:"mål",meaning:"goal"}],tip:"Listen for the more rounded vowel in mål."},
+  {id:"a-e",focus:"ä and e",examples:[{word:"häl",meaning:"heel"},{word:"hel",meaning:"whole"}],tip:"Listen for the more open vowel in häl."},
+  {id:"sj",focus:"sj and sn",examples:[{word:"sjö",meaning:"lake"},{word:"snö",meaning:"snow"}],tip:"Listen to the start of each word. Snö has an audible n before the vowel."},
+  {id:"tj",focus:"tj and sj sounds",examples:[{word:"kär",meaning:"in love"},{word:"skär",meaning:"cuts"}],tip:"The first sound in kär is made farther forward in the mouth. The sound in skär can vary by speaker."},
+  {id:"stress",focus:"An extra syllable",examples:[{word:"banan",meaning:"banana"},{word:"bananen",meaning:"the banana"}],tip:"Both words stress the second syllable. Listen for the extra syllable at the end of bananen."},
 ] as const;
 
 export const swedishListeningLadders = [
