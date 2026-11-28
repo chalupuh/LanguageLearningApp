@@ -18,7 +18,7 @@ French learners working at B1–B2 need a lower-pressure bridge between reading 
 - Given a learner selects a passage, when its pre-baked audio is available, then the view shows the complete French transcript, a play/pause control, and the selected world's narrator.
 - Given a passage is playing, when audio crosses a supplied sentence timing boundary, then exactly the corresponding transcript sentence is visually highlighted; when playback is paused or ends, then no sentence is presented as actively playing.
 - Given a learner plays or pauses the passage, when the narrator asset supports mouth states, then its mouth animation responds to audio loudness while playing and returns to idle while paused or finished; reduced-motion preference uses a static narrator.
-- Given playback has ended, when the learner submits a non-empty French summary, then the existing `/api/comprehension` endpoint receives it and the resulting feedback is shown in the view.
+- Given playback has ended, when the learner submits a non-empty summary in English or French, then the existing `/api/comprehension` endpoint receives it and the resulting feedback is shown in the view.
 - Given a learner attempts to submit an empty or whitespace-only summary, when they activate the submission control, then no request is sent and inline guidance asks them to write a summary first.
 - Given the catalogue is loading, when the view is opened, then a loading state is announced and no broken controls are shown.
 - Given a selected passage's audio or required data is unavailable, when loading fails, then the view identifies the unavailable passage, offers retry and return-to-selection actions, and preserves the learner's selection where possible.
@@ -67,17 +67,17 @@ Platforms & needs: web y · iOS n · Android n · accounts/sync n · payments n 
 
 ### Main flow
 
-1. Learner opens Read Along and selects a world.
+1. Learner opens Read Along · Beta from the French Library or opens Read Along from navigation, then selects a world.
 2. Learner chooses a B1 or B2 passage.
 3. The passage loads; the learner plays, pauses, and follows the highlighted visible transcript.
-4. On completion, the learner writes a short French summary.
+4. On completion, the learner writes a short summary in English or French.
 5. The learner submits it, reads existing comprehension feedback, and can select another passage.
 
 ### Key UX copy
 
 - Page intro: “Listen, read, then tell the story in your own words.”
 - Playback control: “Play passage” / “Pause passage”.
-- Summary prompt: “Qu’avez-vous compris ? Résumez le passage en français.”
+- Summary prompt: “Write a short summary in English or French.”
 - Submit control: “Check my summary”.
 - Selection return: “Choose another passage”.
 

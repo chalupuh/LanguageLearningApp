@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,type CSSProperties} from "react";
 import type {ReadAlongNarrator,ReadAlongPassage,ReadAlongWorld} from "../content/read-along";
 import ReadAlongSummary from "./read-along-summary";
 import {activeSentenceIndex,narratorFrame} from "../lib/read-along";
+import {readAlongStatus} from "./read-along-navigation";
 import {useReadAlongAudio} from "./use-read-along-audio";
 import "./read-along.css";
 
@@ -226,7 +227,7 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 	// ── Player view ──
 	if(view==="play"&&selectedPassage){
 		return <section className="read-along-view standalone-view" aria-labelledby="read-along-player-title">
-			<p className="eyebrow">Read Along · French B1–B2</p>
+			<p className="eyebrow">Read Along · {readAlongStatus} · French B1–B2</p>
 			<h1 id="read-along-player-title" className="sr-only">Listen and follow the text</h1>
 			<PassagePlayer passage={selectedPassage.passage} world={selectedPassage.world} onBack={handleBack}/>
 		</section>;
@@ -235,7 +236,7 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 	// ── Browse view ──
 	return <section className="read-along-view standalone-view" aria-labelledby="read-along-title">
 		<header>
-			<p className="eyebrow">Read Along · French B1–B2</p>
+			<p className="eyebrow">Read Along · {readAlongStatus} · French B1–B2</p>
 			<h1 id="read-along-title">Listen, read, then tell the story in your own words.</h1>
 			<p>Choose a story at your French level.</p>
 		</header>
@@ -260,7 +261,7 @@ export default function ReadAlong({onBackToToday}:{onBackToToday:()=>void}){
 										ref={passage.id===selectedPassageId?selectedBtnRef:undefined}
 										onClick={()=>handleSelect(passage,world)}>
 										<strong lang="fr">{passage.title}</strong>
-										<span>{formatTime(passage.durationMs)}</span>
+										<span>{readAlongStatus} · {formatTime(passage.durationMs)}</span>
 									</button>
 								</li>
 							)}</ul>

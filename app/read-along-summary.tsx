@@ -62,13 +62,13 @@ export default function ReadAlongSummary({passage,ready}:{passage:ReadAlongPassa
  }
 
  return <section className="read-along-summary" aria-labelledby="read-along-summary-title">
-  <h2 id="read-along-summary-title">Tell the story in French</h2>
+  <h2 id="read-along-summary-title">Tell the story in your own words</h2>
   <form onSubmit={check}>
-   <label htmlFor="read-along-summary" lang="fr">Qu’avez-vous compris ? Résumez le passage en français.</label>
-   <textarea id="read-along-summary" ref={input} lang="fr" rows={4} maxLength={readAlongSummaryLimit}
-    aria-describedby="read-along-summary-guidance" readOnly={checking} value={summary}
+   <label htmlFor="read-along-summary">Write a short summary in English or French.</label>
+   <textarea id="read-along-summary" ref={input} rows={4} maxLength={readAlongSummaryLimit}
+    aria-describedby={ready?undefined:"read-along-summary-guidance"} readOnly={checking} value={summary}
     onChange={event=>{setSummary(event.target.value);setError("");setFeedback(null)}}/>
-   <p id="read-along-summary-guidance">{ready?"A few sentences are enough.":"Finish listening to check your summary."}</p>
+   {!ready&&<p id="read-along-summary-guidance">Finish listening to check your summary.</p>}
    <div className="read-along-actions">
     <button className="primary" disabled={!ready||checking}>Check my summary</button>
    </div>

@@ -155,9 +155,9 @@ export const releases = [
   {mark:"02",title:"Accent feedback has its own place",body:"Accepted alternatives count. Accent-only differences get spelling guidance instead of being treated as a different grammar mistake."},
   {mark:"03",title:"Follow a notebook pattern",body:"Open Library → Grammar practice, or use Practise articles / gender and agreement in your correction notebook. Correct answers save privately across devices."},
  ]},
- {id:"2026-11-28-read-along",date:"November 28, 2026",title:"Read Along in French",summary:"Follow the French text as you listen to twelve B1 and B2 stories.",items:[
-  {mark:"01",title:"Listen and follow the text",body:"Open Read Along from French navigation or the More menu on your phone. Choose a world and a story, then follow the highlighted sentences as the narrator reads."},
-  {mark:"02",title:"Retell the story in French",body:"After listening, write a short summary and check which ideas you caught."},
+ {id:"2026-11-28-read-along",date:"November 28, 2026",title:"Read Along Beta",summary:"Follow the French text as you listen to twelve B1 and B2 stories.",items:[
+  {mark:"01",title:"Listen and follow the text",body:"Open Read Along · Beta in the French Library. Choose a world and a story, then follow the highlighted sentences as the narrator reads."},
+  {mark:"02",title:"Retell the story",body:"After listening, write a short summary in English or French and check which ideas you caught."},
  ]},
 ];
 export type Release = typeof releases[number];

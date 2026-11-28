@@ -12,10 +12,16 @@ const good={score:78,understood:['The café is out of filter coffee.'],missed:['
 const tick=()=>new Promise(r=>setImmediate(r));
 test('comprehension API rejects malformed successful model replies and never caches learner feedback',async()=>{
  let source=await readFile(new URL('../app/api/comprehension/route.ts',import.meta.url),'utf8');source=source.replace(/^import .*;\r?\n/gm,'');source='const {validComprehension,guardAiRequest,fetchAi,retellMeaningPolicy}=globalThis.__comprehensionApi;'+source;
- const oldKey=process.env.OPENAI_API_KEY;process.env.OPENAI_API_KEY='test-placeholder';let response=good;
- globalThis.__comprehensionApi={validComprehension,guardAiRequest:async()=>null,retellMeaningPolicy:'Judge meaning.',fetchAi:async()=>Response.json({output:[{content:[{type:'output_text',text:JSON.stringify(response)}]}]})};
- try{const {POST}=await load(source),request=()=>new Request('http://localhost/api/comprehension',{method:'POST',body:JSON.stringify({summary:'A customer orders coffee.',passage:'Un client commande un café.'})});
- const valid=await POST(request());assert.equal(valid.status,200);assert.equal(valid.headers.get('Cache-Control'),'private, no-store');assert.deepEqual(await valid.json(),good);
+ const oldKey=process.env.OPENAI_API_KEY;process.env.OPENAI_API_KEY='test-placeholder';let response=good,modelInput;
+ globalThis.__comprehensionApi={validComprehension,guardAiRequest:async()=>null,retellMeaningPolicy:'Judge meaning.',fetchAi:async(_url,{body})=>{
+  modelInput=JSON.parse(body).input;
+  return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify(response)}]}]});
+ }};
+ try{const {POST}=await load(source),request=(summary='A customer orders coffee.')=>new Request('http://localhost/api/comprehension',{method:'POST',body:JSON.stringify({summary,passage:'Un client commande un café.',language:'fr'})});
+ for(const summary of ['A customer orders coffee.','Le client commande un café.']){
+  const valid=await POST(request(summary));assert.equal(valid.status,200);assert.equal(valid.headers.get('Cache-Control'),'private, no-store');assert.deepEqual(await valid.json(),good);
+  assert.match(modelInput,/Accept summaries in English or French/);assert.ok(modelInput.endsWith(summary));
+ }
  response={score:80,understood:null};assert.equal((await POST(request())).status,502);
  }finally{if(oldKey===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=oldKey;delete globalThis.__comprehensionApi;}
 });
