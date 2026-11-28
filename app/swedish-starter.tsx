@@ -1,49 +1,50 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { swedishStarterClips as clips, swedishStarterTitle } from "../content/swedish-starter";
-import { nextSwedishStarterStep, swedishStarterSteps, type SwedishStarterProgress } from "../lib/swedish-starter";
+import type { SwedishStarterLesson } from "../content/swedish-starter";
+import { nextSwedishStarterStep, swedishStarterSteps, type SwedishStarterProgress, type SwedishStarterAction } from "../lib/swedish-starter";
 import "./swedish-starter.css";
 
-type Clip = keyof typeof clips;
 type Step = typeof swedishStarterSteps[number];
-export type SwedishStarterAction = { label: string; destination: "swedish-start" | "swedish-review" };
 
-export function SwedishStarterCard({ action, onOpen }: {
+export function SwedishStarterCard({ lesson, action, onOpen }: {
+  lesson: SwedishStarterLesson;
   action: SwedishStarterAction;
   onOpen: (destination: SwedishStarterAction["destination"]) => void;
 }) {
   return <article className="swedish-starter-card">
     <div>
-      <p className="eyebrow">New to Swedish</p>
-      <h2>{swedishStarterTitle}</h2>
-      <p>Hear a greeting and try your first reply.</p>
+      <p className="eyebrow">{lesson.eyebrow}</p>
+      <h2>{lesson.title}</h2>
+      <p>{lesson.description}</p>
     </div>
     <button className="swedish-starter-primary" onClick={() => onOpen(action.destination)}>{action.label}</button>
   </article>;
 }
 
-export default function SwedishStarter({ progress, review, onAdvance, onReview, onLeave, onConversation }: {
+export default function SwedishStarter({ lesson, progress, review, onAdvance, onReview, onLeave, onApply, onNextLesson }: {
+  lesson: SwedishStarterLesson;
   progress: SwedishStarterProgress;
   review: boolean;
   onAdvance: (step: Step) => void;
   onReview: (supported: boolean) => void;
   onLeave: () => void;
-  onConversation: () => void;
+  onApply: () => void;
+  onNextLesson?: { label: string; open: () => void };
 }) {
   const [replayStep, setReplayStep] = useState<Step | "finished" | null>(null);
   const [reviewFinished, setReviewFinished] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [answer, setAnswer] = useState<"correct" | "retry" | "">("");
   const [neededHelp, setNeededHelp] = useState(false);
-  const [active, setActive] = useState<{ clip: Clip; rate: number } | null>(null);
+  const [active, setActive] = useState<{ clip: string; rate: number } | null>(null);
   const [audioError, setAudioError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const playback = useRef(0);
   const step = replayStep ?? nextSwedishStarterStep(progress);
   const finished = review ? reviewFinished : step === "finished";
-  const ordinal = step === "finished" ? 3 : swedishStarterSteps.indexOf(step) + 1;
+  const ordinal = step === "finished" ? swedishStarterSteps.length : swedishStarterSteps.indexOf(step) + 1;
 
   useEffect(() => {
     heading.current?.focus();
@@ -51,7 +52,7 @@ export default function SwedishStarter({ progress, review, onAdvance, onReview, 
     return () => player?.pause();
   }, [step, finished]);
 
-  function play(clip: Clip, rate: number) {
+  function play(clip: string, rate: number) {
     const player = audio.current;
     if (!player) return;
     const attempt = ++playback.current;
@@ -60,7 +61,7 @@ export default function SwedishStarter({ progress, review, onAdvance, onReview, 
       setActive(null);
       return;
     }
-    if (player.getAttribute("src") !== clips[clip].audio) player.src = clips[clip].audio;
+    if (player.getAttribute("src") !== clip) player.src = clip;
     else if (player.paused) player.currentTime = 0;
     player.playbackRate = rate;
     setAudioError(false);
@@ -72,7 +73,7 @@ export default function SwedishStarter({ progress, review, onAdvance, onReview, 
     });
   }
 
-  function audioButtons(clip: Clip, label: string) {
+  function audioButtons(clip: string, label: string) {
     return <div className="swedish-starter-audio">
       {[1, 0.8].map(rate => <button key={rate} onClick={() => play(clip, rate)}>
         {active?.clip === clip && active.rate === rate ? `Pause ${label}` : `Play ${label}${rate === 1 ? "" : " slowly"}`}
@@ -107,74 +108,86 @@ export default function SwedishStarter({ progress, review, onAdvance, onReview, 
     setNeededHelp(true);
   }
 
+  function helpButton(show: string, hide: string) {
+    return <button className="swedish-starter-text" onClick={toggleHelp} aria-expanded={revealed}>{revealed ? hide : show}</button>;
+  }
+
+  const check = review ? lesson.review : lesson.meaning;
+  const reply = lesson.reply;
   const title = finished
-    ? review ? "Greeting review complete" : "You practised giving your name"
-    : review ? "Whose name did you hear?"
-      : step === "greeting" ? swedishStarterTitle
-        : step === "meaning" ? "What does the question mean?" : "How would you answer?";
+    ? review ? `${lesson.reviewTitle} complete` : lesson.completion.title
+    : review || step === "meaning" ? check.title
+      : step === "greeting" ? lesson.title : "How would you answer?";
 
   return <section className="swedish-starter" aria-labelledby="swedish-starter-heading">
     <div className="swedish-starter-toolbar">
       <button onClick={onLeave}>Back to Learn</button>
-      <span>{review ? "Greeting review" : finished ? "Starter complete" : `Step ${ordinal} of 3`}</span>
+      <span>{review ? lesson.reviewTitle : finished ? "Starter complete" : `Step ${ordinal} of ${swedishStarterSteps.length}`}</span>
     </div>
     <div className="swedish-starter-lesson">
       <h1 id="swedish-starter-heading" ref={heading} tabIndex={-1}>{title}</h1>
-      {/* Every audio-only clip has a transcript above or an explicit transcript reveal. */}
+      {/* Every audio-only clip has visible text or an explicit transcript reveal. */}
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <audio ref={audio} preload="none" onEnded={() => setActive(null)} onPause={event => {
         if (event.currentTarget.paused) setActive(null);
       }} />
       {finished ? <>
-        <p>Use <span lang="sv">Hej, jag heter …</span> to say hello and give your name.</p>
-        <button className="swedish-starter-primary" onClick={onConversation}>Try a short conversation</button>
-        {!review && <button className="swedish-starter-text" onClick={() => { resetStep(); setReplayStep("greeting"); }}>Practise again</button>}
-      </> : review ? <>
-        <p>Listen, then choose the name you hear.</p>
-        {audioButtons("erik", "introduction")}
-        <button className="swedish-starter-text" onClick={toggleHelp} aria-expanded={revealed}>{revealed ? "Hide transcript" : "Show transcript"}</button>
-        {revealed && <p lang="sv">{clips.erik.text}</p>}
-        <div className="swedish-starter-choices" aria-label="Choose a name" role="group">
-          <button onClick={() => choose(false)} aria-disabled={answer === "correct"}>Anna</button>
-          <button onClick={() => choose(true)} aria-disabled={answer === "correct"}>Erik</button>
+        <p lang="sv">{lesson.completion.phrase}</p>
+        <p>{lesson.completion.cue}</p>
+        <div className="swedish-starter-actions">
+          {onNextLesson && <button className="swedish-starter-primary" onClick={onNextLesson.open}>{onNextLesson.label}</button>}
+          <button className={onNextLesson ? "swedish-starter-text" : "swedish-starter-primary"} onClick={onApply}>{lesson.completion.action}</button>
+          {!review && <button className="swedish-starter-text" onClick={() => { resetStep(); setReplayStep("greeting"); }}>Practise again</button>}
         </div>
-        <p role="status">{answer === "correct" ? "Yes, Erik introduced himself." : answer === "retry" ? "Try again. Listen for the last word." : ""}</p>
-        {answer === "correct" && <button className="swedish-starter-primary" onClick={() => { onReview(neededHelp); resetStep(); setReviewFinished(true); }}>Finish review</button>}
+      </> : review || step === "meaning" ? <>
+        <p>{check.instruction}</p>
+        {audioButtons(check.clip.audio, check.label)}
+        {helpButton("Show transcript", "Hide transcript")}
+        {revealed && <p lang="sv">{check.clip.text}</p>}
+        <div className="swedish-starter-choices" role="group" aria-label={review ? "Choose an answer" : "Choose the meaning"}>
+          {check.choices.map((choice, index) => <button key={choice} onClick={() => choose(index === check.correct)}
+            aria-disabled={answer === "correct"}>{choice}</button>)}
+        </div>
+        <p role="status">{answer === "correct" ? check.success : answer === "retry" ? check.hint : ""}</p>
+        {answer === "correct" && <button className="swedish-starter-primary" onClick={() => {
+          if (review) { onReview(neededHelp); resetStep(); setReviewFinished(true); }
+          else advance("meaning");
+        }}>{review ? "Finish review" : "Continue"}</button>}
       </> : step === "greeting" ? <>
-        <p>Listen to Anna say hello and introduce herself.</p>
+        <p>{lesson.intro}</p>
         <div className="swedish-starter-phrases">
-          {(["hello", "anna"] as const).map((clip, index) => <div key={clip}>
-            <p lang="sv">{clips[clip].text}</p>
-            {revealed && <p>{clips[clip].meaning}</p>}
-            {audioButtons(clip, index === 0 ? "greeting" : "introduction")}
+          {lesson.models.map(({ clip, label }) => <div key={clip.audio}>
+            <p lang="sv">{clip.text}</p>
+            {revealed && <p>{clip.meaning}</p>}
+            {audioButtons(clip.audio, label)}
           </div>)}
         </div>
-        <button className="swedish-starter-text" aria-expanded={revealed} onClick={toggleHelp}>{revealed ? "Hide English meanings" : "Show English meanings"}</button>
-        <button className="swedish-starter-primary" onClick={() => advance("greeting")}>Continue</button>
-      </> : step === "meaning" ? <>
-        <p>Listen to Anna’s question, then choose its English meaning.</p>
-        {audioButtons("question", "question")}
-        <button className="swedish-starter-text" onClick={toggleHelp} aria-expanded={revealed}>{revealed ? "Hide transcript" : "Show transcript"}</button>
-        {revealed && <p lang="sv">{clips.question.text}</p>}
-        <div className="swedish-starter-choices" role="group" aria-label="Choose the meaning">
-          <button onClick={() => choose(true)} aria-disabled={answer === "correct"}>{clips.question.meaning}</button>
-          <button onClick={() => choose(false)} aria-disabled={answer === "correct"}>Where are you from?</button>
+        <div className="swedish-starter-actions">
+          {helpButton("Show English meanings", "Hide English meanings")}
+          <button className="swedish-starter-primary" onClick={() => advance("greeting")}>Continue</button>
         </div>
-        <p role="status">{answer === "correct" ? "Yes, Anna is asking for your name." : answer === "retry" ? "Listen again. The question is about someone’s name." : ""}</p>
-        {answer === "correct" && <button className="swedish-starter-primary" onClick={() => advance("meaning")}>Continue</button>}
       </> : <>
-        <p>Anna asks <span lang="sv">{clips.question.text}</span> Choose a reply that gives a name.</p>
-        {audioButtons("question", "question")}
+        <p>{reply.situation}</p>
+        <p lang="sv">{reply.cue.text}</p>
+        {audioButtons(reply.cue.audio, reply.label)}
         <div className="swedish-starter-choices" role="group" aria-label="Choose a reply">
-          <button lang="sv" onClick={() => choose(false)} aria-disabled={answer === "correct"}>Tack!</button>
-          <button lang="sv" onClick={() => choose(true)} aria-disabled={answer === "correct"}>{clips.erik.text}</button>
+          {reply.choices.map(({ text }, index) => <button key={text} lang="sv" onClick={() => choose(index === reply.correct)}
+            aria-disabled={answer === "correct"}>{text}</button>)}
         </div>
-        {answer !== "correct" && <button className="swedish-starter-text" onClick={toggleHelp} aria-expanded={revealed}>{revealed ? "Hide English meanings" : "Show English meanings"}</button>}
-        {revealed && answer !== "correct" && <p>Thank you! / {clips.erik.meaning}</p>}
-        <p role="status">{answer === "correct" ? clips.erik.meaning : answer === "retry" ? "Tack means “thank you.” Choose the reply that gives a name." : ""}</p>
+        {answer !== "correct" && helpButton("Show English meanings", "Hide English meanings")}
+        {revealed && answer !== "correct" && <ul className="swedish-starter-glosses">
+          {reply.choices.map(({ text, meaning }) => <li key={text}><span lang="sv">{text}</span> <span>{meaning}</span></li>)}
+        </ul>}
+        <p role="status">{answer === "correct" ? reply.model.meaning : answer === "retry" ? reply.hint : ""}</p>
         {answer === "correct" && <>
-          {audioButtons("erik", "reply")}
-          <p>Try saying <span lang="sv">Jag heter …</span> with your own name.</p>
+          {audioButtons(reply.model.audio, "reply")}
+          <p>{reply.sayInstruction} <span lang="sv">{reply.say}</span></p>
+          {reply.followUp && <div className="swedish-starter-response">
+            <p>{reply.followUp.cue}</p>
+            <p lang="sv">{reply.followUp.clip.text}</p>
+            <p>{reply.followUp.clip.meaning}</p>
+            {audioButtons(reply.followUp.clip.audio, reply.followUp.label)}
+          </div>}
           <button className="swedish-starter-primary" onClick={() => advance("reply")}>Finish lesson</button>
         </>}
       </>}

@@ -9,6 +9,20 @@ export type SwedishStarterProgress = {
 };
 
 export const emptySwedishStarter: SwedishStarterProgress = { steps: [] };
+const starterRoutes = {
+  "swedish-start": "start",
+  "swedish-review": "review",
+  "swedish-repeat": "repeat",
+  "swedish-repeat-review": "repeat-review",
+} as const;
+export type SwedishStarterDestination = keyof typeof starterRoutes;
+export type SwedishStarterAction = { label: string; destination: SwedishStarterDestination };
+
+export const swedishStarterHash = (destination: SwedishStarterDestination) => `#swedish/${starterRoutes[destination]}`;
+
+export function readSwedishStarterDestination(fragment: string | undefined) {
+  return (Object.keys(starterRoutes) as SwedishStarterDestination[]).find(destination => starterRoutes[destination] === fragment);
+}
 
 export function readSwedishStarter(value: unknown): SwedishStarterProgress {
   if (!value || typeof value !== "object") return emptySwedishStarter;
@@ -44,10 +58,38 @@ export function reviewSwedishStarter(progress: SwedishStarterProgress, supported
 
 export function swedishStarterAction(progress: SwedishStarterProgress, hasSwedishExperience: boolean, now = Date.now()) {
   if (nextSwedishStarterStep(progress) === "finished") {
-    return progress.review && Date.parse(progress.review.due) <= now
+    return swedishStarterReviewDue(progress, now)
       ? { label: "Review Swedish greetings", destination: "swedish-review" as const }
       : { label: "Practise greetings again", destination: "swedish-start" as const };
   }
   if (progress.steps.length) return { label: "Continue Swedish", destination: "swedish-start" as const };
   return { label: hasSwedishExperience ? "Try the Swedish starter" : "Start Swedish · 3 min", destination: "swedish-start" as const };
+}
+
+function swedishStarterReviewDue(progress: SwedishStarterProgress, now: number) {
+  return Boolean(progress.review && Date.parse(progress.review.due) <= now);
+}
+
+export function swedishRepeatAction(progress: SwedishStarterProgress, now = Date.now()): SwedishStarterAction {
+  if (nextSwedishStarterStep(progress) === "finished") {
+    return swedishStarterReviewDue(progress, now)
+      ? { label: "Review asking for repetition", destination: "swedish-repeat-review" }
+      : { label: "Practise asking for repetition again", destination: "swedish-repeat" };
+  }
+  return {
+    label: progress.steps.length ? "Continue asking for repetition" : "Start lesson 2 · 3 min",
+    destination: "swedish-repeat",
+  };
+}
+
+export function swedishTodayStarterAction(greeting: SwedishStarterProgress, repeat: SwedishStarterProgress, experienced: boolean, now = Date.now()) {
+  const greetingFinished = nextSwedishStarterStep(greeting) === "finished";
+  const repeatFinished = nextSwedishStarterStep(repeat) === "finished";
+  if (repeat.steps.length && !repeatFinished) return swedishRepeatAction(repeat, now);
+  if (!greetingFinished && (greeting.steps.length || (!experienced && !repeatFinished))) {
+    return swedishStarterAction(greeting, experienced, now);
+  }
+  if (swedishStarterReviewDue(repeat, now)) return swedishRepeatAction(repeat, now);
+  if (swedishStarterReviewDue(greeting, now)) return swedishStarterAction(greeting, experienced, now);
+  if (greetingFinished && !repeatFinished) return swedishRepeatAction(repeat, now);
 }
