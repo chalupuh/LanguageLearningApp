@@ -29,6 +29,8 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
   const analyserRef = useRef<AnalyserNode | null>(null);
   const frameRef = useRef<number | null>(null);
   const tickRef = useRef<() => void>(() => {});
+  const mountedRef = useRef(false);
+  const lastLevelUpdateRef = useRef(0);
   // N6: allocate once instead of every animation frame
   const samplesRef = useRef<Float32Array<ArrayBuffer> | null>(null);
 
@@ -40,6 +42,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     const audio = new Audio(audioSrc);
     audio.preload = "auto";
     audioRef.current = audio;
@@ -75,11 +78,17 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
       setTimeMs(Math.floor(audio.currentTime * 1000));
       const analyser = analyserRef.current;
       if (analyser) {
-        const samples:Float32Array<ArrayBuffer> = samplesRef.current ?? new Float32Array(analyser.fftSize) as Float32Array<ArrayBuffer>;
+        const samples = samplesRef.current ?? new Float32Array(
+          new ArrayBuffer(analyser.fftSize * Float32Array.BYTES_PER_ELEMENT),
+        );
         samplesRef.current = samples;
         analyser.getFloatTimeDomainData(samples);
         const meanSquare = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
-        setLevel(Math.sqrt(meanSquare));
+        const now = performance.now();
+        if (now - lastLevelUpdateRef.current >= 66) {
+          lastLevelUpdateRef.current = now;
+          setLevel(Math.sqrt(meanSquare));
+        }
       }
       frameRef.current = requestAnimationFrame(tickRef.current);
     };
@@ -93,6 +102,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
     audio.load();
 
     return () => {
+      mountedRef.current = false;
       stopAnimation();
       audio.pause();
       audio.removeEventListener("loadstart", onLoadStart);
@@ -119,8 +129,9 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
     }
 
     if (!contextRef.current) {
+      let context: AudioContext | undefined;
       try {
-        const context = new AudioContext();
+        context = new AudioContext();
         const analyser = context.createAnalyser();
         analyser.fftSize = 2048;
         const source = context.createMediaElementSource(audio);
@@ -129,6 +140,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
         contextRef.current = context;
         analyserRef.current = analyser;
       } catch {
+        void context?.close();
         // Playback remains available when Web Audio is unavailable.
       }
     } else if (contextRef.current.state === "suspended") {
@@ -136,7 +148,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
     }
 
     void audio.play().then(() => {
-      if (!audio.paused) {
+      if (mountedRef.current && !audio.paused) {
         setStatus("playing");
         stopAnimation();
         frameRef.current = requestAnimationFrame(tickRef.current);
@@ -144,7 +156,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
     }).catch((e:DOMException) => {
       // S1: AbortError means pause/load interrupted the play; NotAllowedError means
       // autoplay was blocked.  Neither is a fatal error.
-      setStatus(playErrorStatus(e.name));
+      if (mountedRef.current) setStatus(playErrorStatus(e.name));
     });
   }, [stopAnimation]);
 

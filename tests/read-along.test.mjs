@@ -71,7 +71,8 @@ test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
  const [view,hook,css]=await Promise.all([readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8"),readFile(new URL("../app/use-read-along-audio.ts",import.meta.url),"utf8"),readFile(new URL("../app/read-along.css",import.meta.url),"utf8")]);
  // Hook exports and structure
  assert.match(hook,/export function useReadAlongAudio/);
- assert.match(hook,/AudioStatus/);assert.match(hook,/status.*playing.*timeMs.*level/);
+ assert.match(hook,/interface UseReadAlongAudioReturn/);
+ assert.match(hook,/return \{ status, playing: status === "playing", timeMs, level, play, pause, retry \}/);
  assert.match(hook,/play\s*[:(]/);assert.match(hook,/pause\s*[:(]/);assert.match(hook,/retry\s*[:(]/);
  assert.match(hook,/AudioContext/);assert.match(hook,/createAnalyser/);assert.match(hook,/requestAnimationFrame/);
  assert.match(hook,/"preparing"/);assert.match(hook,/"error"/);assert.match(hook,/"ended"/);
@@ -84,7 +85,7 @@ test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
  assert.match(view,/read-along-play/);assert.match(view,/read-along-pause/);
  assert.match(view,/Play passage/);assert.match(view,/Pause passage/);
  // Audio states in view
- assert.match(view,/Preparing audio/);assert.match(view,/disabled/);
+ assert.match(view,/Preparing audio/);assert.match(view,/disabled=\{disabled\}/);
  assert.match(view,/read-along-error/);assert.match(view,/Choose another passage/);
  assert.match(view,/"preparing"/);assert.match(view,/"error"/);
  // Narrator
@@ -172,10 +173,17 @@ test("M2: audio hook state transitions are wired correctly (source-level)",async
  assert.match(hook,/audio\.pause\(\)/);
  assert.match(hook,/removeEventListener/);
  assert.match(hook,/cancelAnimationFrame/);
+	assert.match(hook,/mountedRef\.current = false/);
+	assert.match(hook,/if \(mountedRef\.current\) setStatus\(playErrorStatus\(e\.name\)\)/);
  // Web Audio fallback doesn't block playback
  assert.match(hook,/catch[\s\S]*playback[\s\S]*available/i);
  // Time tracking uses currentTime * 1000
  assert.match(hook,/currentTime.*\*.*1000/);
+});
+
+test("M2: selection return restores focus to the selected passage button",async()=>{
+ const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
+ assert.match(view,/ref=\{passage\.id===selectedPassageId\?selectedBtnRef:undefined\}/);
 });
 
 test("M2: view renders error state with recovery actions (source-level)",async()=>{
@@ -187,10 +195,10 @@ test("M2: view renders error state with recovery actions (source-level)",async()
  // Error state triggers retry() from hook
  assert.match(view,/audioResult\.retry/);
  // Preparing state: controls disabled, status message
- assert.match(view,/disabled.*preparing/);
+ assert.match(view,/disabled=\{audioResult\.status==="preparing"\}/);
  assert.match(view,/Preparing audio/);
  // Transcript always visible (not hidden behind error or preparing)
- assert.match(view,/Transcript.*sentences.*activeIndex/);
+ assert.match(view,/<Transcript sentences=\{passage\.sentences\} activeIndex=\{activeIndex\}\/>/);
 });
 
 test("M2: CSS responsive breakpoints and reduced-motion rules exist",async()=>{
@@ -211,4 +219,9 @@ test("M2: the development fixture is dynamically imported only behind the develo
  const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
  assert.match(view,/if\(!import\.meta\.env\.DEV\)return/);
  assert.match(view,/import\("\.\.\/content\/read-along\.fixture"\)/);
+});
+
+test("M2: selecting another passage restores focus to the selected passage button",async()=>{
+ const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
+ assert.match(view,/ref=\{passage\.id===selectedPassageId\?selectedBtnRef:undefined\}/);
 });
