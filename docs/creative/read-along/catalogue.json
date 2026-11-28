@@ -1,0 +1,935 @@
+{
+  "worlds": [
+    {
+      "id": "elden-ring",
+      "name": "Elden Ring",
+      "accent": "#B8862B",
+      "backdrop": "/images/read-along/elden-ring/backdrop.webp",
+      "narrators": [
+        {
+          "id": "melina",
+          "name": "Melina",
+          "voice": "Kokoro ff_siwis",
+          "art": {
+            "idle": "/images/read-along/elden-ring/melina-idle.webp",
+            "mouth": {
+              "closed": "/images/read-along/elden-ring/melina-closed.webp",
+              "half": "/images/read-along/elden-ring/melina-half.webp",
+              "open": "/images/read-along/elden-ring/melina-open.webp"
+            },
+            "alt": {
+              "fr": "Melina, une jeune femme encapuchonnée, en version miniature",
+              "en": "Melina, a hooded young woman, in miniature chibi form"
+            }
+          }
+        },
+        {
+          "id": "ranni",
+          "name": "Ranni la sorcière",
+          "voice": "Kokoro ff_siwis",
+          "art": {
+            "idle": "/images/read-along/elden-ring/ranni-idle.webp",
+            "mouth": {
+              "closed": "/images/read-along/elden-ring/ranni-closed.webp",
+              "half": "/images/read-along/elden-ring/ranni-half.webp",
+              "open": "/images/read-along/elden-ring/ranni-open.webp"
+            },
+            "alt": {
+              "fr": "Ranni la sorcière, avec son grand chapeau pointu, en version miniature",
+              "en": "Ranni the Witch, with her tall pointed hat, in miniature chibi form"
+            }
+          }
+        }
+      ],
+      "passages": [
+        {
+          "id": "er-b1-erdtree",
+          "worldId": "elden-ring",
+          "narratorId": "melina",
+          "level": "B1",
+          "title": "Le grand arbre d'or",
+          "audio": "/audio/read-along/elden-ring/er-b1-erdtree.mp3",
+          "durationMs": 38056,
+          "sentences": [
+            {
+              "text": "Je m'appelle Melina, et je vais vous parler du royaume des Terres Intermédiaires.",
+              "startMs": 400,
+              "endMs": 4313
+            },
+            {
+              "text": "Au centre de ce pays, un immense arbre d'or monte vers le ciel.",
+              "startMs": 4563,
+              "endMs": 8117
+            },
+            {
+              "text": "On l'appelle l'Arbre-Monde, et sa lumière protégeait autrefois tous les habitants.",
+              "startMs": 8367,
+              "endMs": 12440
+            },
+            {
+              "text": "Cette lumière s'appelle la grâce, et on la voyait briller dans leurs yeux.",
+              "startMs": 12690,
+              "endMs": 16255
+            },
+            {
+              "text": "Mais certains ont perdu la grâce, et le royaume les a chassés très loin.",
+              "startMs": 16505,
+              "endMs": 20292
+            },
+            {
+              "text": "On les appelle les Sans-éclat, parce que leurs yeux ne brillent plus.",
+              "startMs": 20542,
+              "endMs": 23505
+            },
+            {
+              "text": "Un jour, la grâce s'est remise à guider ces exilés et leur a demandé de revenir.",
+              "startMs": 23755,
+              "endMs": 28343
+            },
+            {
+              "text": "Alors ils ont traversé la mer de brume pour retrouver la terre de leurs ancêtres.",
+              "startMs": 28593,
+              "endMs": 32796
+            },
+            {
+              "text": "Moi, je les accompagne jusqu'au pied de l'arbre, car chaque voyageur a besoin d'un guide.",
+              "startMs": 33046,
+              "endMs": 37656
+            }
+          ],
+          "comprehensionPoints": [
+            "The Erdtree is a huge golden tree at the centre of the kingdom.",
+            "Grace was a golden light seen in people's eyes.",
+            "Some people lost grace and were banished: the Tarnished.",
+            "Grace now calls the Tarnished back across the sea of fog.",
+            "Melina guides them to the foot of the tree."
+          ],
+          "gloss": "Melina describes the Lands Between and the golden Erdtree whose light, called grace, once blessed everyone. Those who lost it were exiled as the Tarnished, but grace now calls them home across the sea of fog, and she guides them to the foot of the tree."
+        },
+        {
+          "id": "er-b1-godrick",
+          "worldId": "elden-ring",
+          "narratorId": "ranni",
+          "level": "B1",
+          "title": "Godrick le Greffé",
+          "audio": "/audio/read-along/elden-ring/er-b1-godrick.mp3",
+          "durationMs": 35703,
+          "sentences": [
+            {
+              "text": "Je suis Ranni, et je préfère la lune aux grands palais dorés.",
+              "startMs": 400,
+              "endMs": 3290
+            },
+            {
+              "text": "Mais ce soir, je vous raconte l'histoire de Godrick, le seigneur du château de Stormveil.",
+              "startMs": 3540,
+              "endMs": 8498
+            },
+            {
+              "text": "Godrick descend de la lignée dorée, mais il n'est qu'un parent éloigné de la reine Marika.",
+              "startMs": 8748,
+              "endMs": 13287
+            },
+            {
+              "text": "On dit qu'il est le plus faible des demi-dieux, et il craint que tout le monde le sache.",
+              "startMs": 13537,
+              "endMs": 17507
+            },
+            {
+              "text": "Alors il cherche à devenir plus fort que tous les autres.",
+              "startMs": 17757,
+              "endMs": 20444
+            },
+            {
+              "text": "Pour cela, il prend les bras et les jambes de soldats.",
+              "startMs": 20694,
+              "endMs": 23290
+            },
+            {
+              "text": "Il les greffe sur son propre corps, et c'est pour cela qu'on l'appelle le Greffé.",
+              "startMs": 23540,
+              "endMs": 27313
+            },
+            {
+              "text": "Dans son château, derrière de hauts remparts, il se croit en sécurité.",
+              "startMs": 27563,
+              "endMs": 31113
+            },
+            {
+              "text": "Moi, je pense qu'un seigneur qui vole la force des autres n'est pas vraiment fort.",
+              "startMs": 31363,
+              "endMs": 35303
+            }
+          ],
+          "comprehensionPoints": [
+            "Godrick is the lord of Stormveil Castle.",
+            "He is a distant relative of Queen Marika, not her child.",
+            "He is said to be the weakest of the demigods.",
+            "He grafts the arms and legs of soldiers onto his own body.",
+            "Ranni does not think this makes him truly strong."
+          ],
+          "gloss": "Ranni tells of Godrick, lord of Stormveil Castle. He is only a distant relative of Queen Marika and is said to be the weakest of the demigods, so he grafts the limbs of soldiers onto his own body. Ranni thinks a lord who steals the strength of others is not truly strong."
+        },
+        {
+          "id": "er-b2-shattering",
+          "worldId": "elden-ring",
+          "narratorId": "melina",
+          "level": "B2",
+          "title": "La Fracture",
+          "audio": "/audio/read-along/elden-ring/er-b2-shattering.mp3",
+          "durationMs": 46741,
+          "sentences": [
+            {
+              "text": "On raconte que la reine Marika, que l'on surnommait l'Éternelle, gouvernait les Terres Intermédiaires grâce à l'Anneau d'Elden.",
+              "startMs": 400,
+              "endMs": 7108
+            },
+            {
+              "text": "Cet anneau, dont dépendait l'ordre du monde entier, maintenait la paix entre les peuples.",
+              "startMs": 7358,
+              "endMs": 11653
+            },
+            {
+              "text": "Pourtant, une nuit d'hiver, des assassins frappèrent, et Godwyn le Doré, fils de la reine, mourut le premier.",
+              "startMs": 11903,
+              "endMs": 17363
+            },
+            {
+              "text": "Peu après, l'Anneau se brisa, et le monde perdit l'ordre qui le tenait debout.",
+              "startMs": 17613,
+              "endMs": 21578
+            },
+            {
+              "text": "Ses éclats, que l'on appelle les Grandes Runes, tombèrent entre les mains des demi-dieux.",
+              "startMs": 21828,
+              "endMs": 25932
+            },
+            {
+              "text": "Bien qu'elles leur donnent une grande puissance, ces runes les rendirent fous d'orgueil.",
+              "startMs": 26182,
+              "endMs": 30271
+            },
+            {
+              "text": "Chacun voulut prendre la place de la reine, et ils se firent la guerre sans pitié.",
+              "startMs": 30521,
+              "endMs": 34574
+            },
+            {
+              "text": "On a nommé cette guerre la Fracture, et elle n'a connu aucun vainqueur.",
+              "startMs": 34824,
+              "endMs": 38300
+            },
+            {
+              "text": "Il fallait que quelqu'un répare l'Anneau, et c'est pour cela que la grâce a rappelé les Sans-éclat.",
+              "startMs": 38550,
+              "endMs": 43436
+            },
+            {
+              "text": "Je suis là pour les guider, afin qu'ils ne s'égarent pas.",
+              "startMs": 43686,
+              "endMs": 46341
+            }
+          ],
+          "comprehensionPoints": [
+            "The Elden Ring kept the world in order under Queen Marika.",
+            "Assassins killed Godwyn, the first demigod to die.",
+            "The broken shards, the Great Runes, went to the demigods.",
+            "The demigods fought a war that had no winner.",
+            "The Tarnished were called back so that someone could repair the Ring."
+          ],
+          "gloss": "Queen Marika ruled through the Elden Ring, which kept the world in order. After assassins killed her son Godwyn, the Ring broke and its shards, the Great Runes, passed to the demigods. Their pride and hunger for power started the Shattering, a war with no winner. Grace therefore called the Tarnished back to repair the Ring."
+        },
+        {
+          "id": "er-b2-caelid",
+          "worldId": "elden-ring",
+          "narratorId": "ranni",
+          "level": "B2",
+          "title": "La pourriture de Caelid",
+          "audio": "/audio/read-along/elden-ring/er-b2-caelid.mp3",
+          "durationMs": 51044,
+          "sentences": [
+            {
+              "text": "Parmi les récits de la Fracture, celui de Caelid est l'un des plus tristes, et je le connais bien.",
+              "startMs": 400,
+              "endMs": 5470
+            },
+            {
+              "text": "Radahn, un général dont on racontait qu'il avait retenu les étoiles dans leur chute, était l'un des demi-dieux les plus puissants.",
+              "startMs": 5720,
+              "endMs": 12457
+            },
+            {
+              "text": "Face à lui se dressa Malenia, la Lame de Miquella, qui était la sœur jumelle de Miquella.",
+              "startMs": 12707,
+              "endMs": 17451
+            },
+            {
+              "text": "Les deux guerriers se battirent si longtemps qu'aucun ne put l'emporter.",
+              "startMs": 17701,
+              "endMs": 20967
+            },
+            {
+              "text": "Pour en finir, Malenia libéra la Pourriture écarlate, un mal qui ronge tout ce qu'il touche.",
+              "startMs": 21217,
+              "endMs": 26325
+            },
+            {
+              "text": "Une immense fleur écarlate s'ouvrit, et la région de Caelid fut dévastée.",
+              "startMs": 26575,
+              "endMs": 30688
+            },
+            {
+              "text": "Radahn, atteint lui aussi par la pourriture, perdit la raison et devint une bête furieuse.",
+              "startMs": 30938,
+              "endMs": 35856
+            },
+            {
+              "text": "Bien qu'ils aient été presque invincibles, aucun d'eux ne remporta vraiment la victoire.",
+              "startMs": 36106,
+              "endMs": 40688
+            },
+            {
+              "text": "Aujourd'hui encore, la terre y reste rouge et malade, comme si la pourriture refusait de partir.",
+              "startMs": 40938,
+              "endMs": 46380
+            },
+            {
+              "text": "Voilà qui prouve que la force seule ne suffit pas à réunir un monde brisé.",
+              "startMs": 46630,
+              "endMs": 50644
+            }
+          ],
+          "comprehensionPoints": [
+            "Radahn was a general, a powerful demigod said to have held back falling stars.",
+            "Malenia was the twin sister of Miquella.",
+            "Radahn and Malenia fought for so long that neither could win.",
+            "Malenia unleashed the Scarlet Rot and Caelid was devastated.",
+            "Radahn caught the rot, lost his reason and became a furious beast."
+          ],
+          "gloss": "During the Shattering, the general Radahn and Malenia, twin sister of Miquella, fought to a standstill. Malenia unleashed the Scarlet Rot, a huge scarlet flower bloomed, and the region of Caelid was ruined. Radahn lost his mind to the rot. Neither strength nor skill alone could reunite a broken world."
+        }
+      ]
+    },
+    {
+      "id": "dark-souls",
+      "name": "Dark Souls",
+      "accent": "#C2562A",
+      "backdrop": "/images/read-along/dark-souls/backdrop.webp",
+      "narrators": [
+        {
+          "id": "fire-keeper",
+          "name": "La gardienne du feu",
+          "voice": "Kokoro ff_siwis",
+          "art": {
+            "idle": "/images/read-along/dark-souls/fire-keeper-idle.webp",
+            "mouth": {
+              "closed": "/images/read-along/dark-souls/fire-keeper-closed.webp",
+              "half": "/images/read-along/dark-souls/fire-keeper-half.webp",
+              "open": "/images/read-along/dark-souls/fire-keeper-open.webp"
+            },
+            "alt": {
+              "fr": "La gardienne du feu, au masque d'argent, en version miniature",
+              "en": "The Fire Keeper, with her silver mask, in miniature chibi form"
+            }
+          }
+        },
+        {
+          "id": "frampt",
+          "name": "Kingseeker Frampt",
+          "voice": "Chatterbox Multilingual (Damien reference)",
+          "art": {
+            "idle": "/images/read-along/dark-souls/frampt-idle.webp",
+            "mouth": {
+              "closed": "/images/read-along/dark-souls/frampt-closed.webp",
+              "half": "/images/read-along/dark-souls/frampt-half.webp",
+              "open": "/images/read-along/dark-souls/frampt-open.webp"
+            },
+            "alt": {
+              "fr": "Frampt, le vieux serpent primordial, en version miniature",
+              "en": "Kingseeker Frampt, the old primordial serpent, in miniature chibi form"
+            }
+          }
+        }
+      ],
+      "passages": [
+        {
+          "id": "ds-b1-asylum",
+          "worldId": "dark-souls",
+          "narratorId": "fire-keeper",
+          "level": "B1",
+          "title": "Le Signe des ténèbres",
+          "audio": "/audio/read-along/dark-souls/ds-b1-asylum.mp3",
+          "durationMs": 39285,
+          "sentences": [
+            {
+              "text": "Je suis la gardienne du feu, et je veille sur la flamme pendant que vous vous reposez.",
+              "startMs": 400,
+              "endMs": 4514
+            },
+            {
+              "text": "Dans ce monde, certains humains portent une marque étrange, qu'on appelle le Signe des ténèbres.",
+              "startMs": 4764,
+              "endMs": 9661
+            },
+            {
+              "text": "Cette marque est une malédiction : ceux qui la portent ne restent jamais vraiment morts.",
+              "startMs": 9911,
+              "endMs": 14170
+            },
+            {
+              "text": "Quand ils meurent, ils reviennent à la vie, mais un jour ils perdent la raison.",
+              "startMs": 14420,
+              "endMs": 18015
+            },
+            {
+              "text": "On les enferme alors dans un asile, tout au nord, loin du reste du monde.",
+              "startMs": 18265,
+              "endMs": 22235
+            },
+            {
+              "text": "Un de ces prisonniers réussit pourtant à s'échapper, et on l'appelle le mort-vivant élu.",
+              "startMs": 22485,
+              "endMs": 26617
+            },
+            {
+              "text": "Une vieille prophétie dit qu'il doit partir pour le royaume de Lordran.",
+              "startMs": 26867,
+              "endMs": 30459
+            },
+            {
+              "text": "Son voyage sera long, et la route est dangereuse pour ceux qui perdent espoir.",
+              "startMs": 30709,
+              "endMs": 34793
+            },
+            {
+              "text": "Moi, je reste auprès du feu, pour qu'il ait toujours un endroit où se reposer.",
+              "startMs": 35043,
+              "endMs": 38885
+            }
+          ],
+          "comprehensionPoints": [
+            "The Darksign is a curse that marks some humans.",
+            "Marked people come back to life after dying.",
+            "One day they lose their minds and become hollow.",
+            "They are locked in an asylum in the far north.",
+            "One prisoner escapes and travels to Lordran."
+          ],
+          "gloss": "The Fire Keeper explains the Darksign, a curse that makes some humans return to life after death until they one day lose their minds. They are locked away in an asylum in the north. One of them escapes and sets out for the kingdom of Lordran, while she tends the fire he can return to."
+        },
+        {
+          "id": "ds-b1-anorlondo",
+          "worldId": "dark-souls",
+          "narratorId": "frampt",
+          "level": "B1",
+          "title": "Anor Londo, la cité du soleil",
+          "audio": "/audio/read-along/dark-souls/ds-b1-anorlondo.mp3",
+          "durationMs": 47120,
+          "sentences": [
+            {
+              "text": "Ah, vous voilà ! Moi, c'est Frampt, un vieux serpent qui aime bavarder.",
+              "startMs": 400,
+              "endMs": 4192
+            },
+            {
+              "text": "Je vais vous parler d'Anor Londo, la grande cité des dieux.",
+              "startMs": 4442,
+              "endMs": 9798
+            },
+            {
+              "text": "Elle se dresse tout en haut d'une montagne, et le soleil y brille presque tout le temps.",
+              "startMs": 10048,
+              "endMs": 14229
+            },
+            {
+              "text": "De loin, tout paraît magnifique : des tours dorées, des salles immenses et des chevaliers qui montent la garde.",
+              "startMs": 14479,
+              "endMs": 22126
+            },
+            {
+              "text": "Mais en réalité, presque tous les dieux sont partis, quand la flamme a commencé à faiblir.",
+              "startMs": 22376,
+              "endMs": 27914
+            },
+            {
+              "text": "Il ne reste que Gwyndolin, le plus jeune fils de Gwyn, et ses chevaliers.",
+              "startMs": 28164,
+              "endMs": 32944
+            },
+            {
+              "text": "C'est lui qui crée une illusion avec sa magie, pour que la cité paraisse toujours puissante.",
+              "startMs": 33194,
+              "endMs": 37459
+            },
+            {
+              "text": "Même cette belle lumière cache un secret.",
+              "startMs": 37709,
+              "endMs": 40269
+            },
+            {
+              "text": "Alors, quand vous verrez de l'or et du soleil, ne croyez pas tout ce que vous voyez !",
+              "startMs": 40519,
+              "endMs": 46720
+            }
+          ],
+          "comprehensionPoints": [
+            "Anor Londo is the city of the gods, high on a mountain.",
+            "From far away it looks magnificent and sunlit.",
+            "Most of the gods left when the flame began to fade.",
+            "Only Gwyndolin, Gwyn's youngest son, and his knights remain.",
+            "Gwyndolin uses magic to make the city look strong."
+          ],
+          "gloss": "Frampt, a talkative old serpent, describes Anor Londo, the city of the gods high on a mountain where the sun always seems to shine. In truth almost all the gods left long ago when the flame began to fade. Only Gwyndolin and his knights remain, and his magic keeps up the illusion of a powerful city."
+        },
+        {
+          "id": "ds-b2-firstflame",
+          "worldId": "dark-souls",
+          "narratorId": "fire-keeper",
+          "level": "B2",
+          "title": "La première flamme",
+          "audio": "/audio/read-along/dark-souls/ds-b2-firstflame.mp3",
+          "durationMs": 54947,
+          "sentences": [
+            {
+              "text": "Avant les royaumes et avant les hommes, le monde était gris, couvert de brume, et les dragons éternels y régnaient.",
+              "startMs": 400,
+              "endMs": 6379
+            },
+            {
+              "text": "Puis le feu apparut, et avec lui naquirent les différences : la chaleur et le froid, la lumière et l'ombre.",
+              "startMs": 6629,
+              "endMs": 12341
+            },
+            {
+              "text": "Dans cette première flamme, quatre êtres découvrirent des âmes d'une puissance immense, que l'on appelle les âmes des seigneurs.",
+              "startMs": 12591,
+              "endMs": 18883
+            },
+            {
+              "text": "Parmi eux se trouvaient Gwyn, Nito, la sorcière d'Izalith et un petit être discret, le Pygmée.",
+              "startMs": 19133,
+              "endMs": 24270
+            },
+            {
+              "text": "Fort de ces âmes, Gwyn partit en guerre contre les dragons, qui semblaient invincibles.",
+              "startMs": 24520,
+              "endMs": 29038
+            },
+            {
+              "text": "Il fallut pourtant qu'un dragon trahisse les siens pour que la victoire devienne possible.",
+              "startMs": 29288,
+              "endMs": 33850
+            },
+            {
+              "text": "Cet être, Seath le Sans-écailles, était né sans les écailles de pierre qui rendaient ses frères immortels.",
+              "startMs": 34100,
+              "endMs": 39569
+            },
+            {
+              "text": "Rongé par la jalousie, il s'allia aux seigneurs, et les dragons furent presque tous anéantis.",
+              "startMs": 39819,
+              "endMs": 44811
+            },
+            {
+              "text": "Ainsi commença l'âge du feu, un temps de lumière dont les seigneurs étaient les maîtres.",
+              "startMs": 45061,
+              "endMs": 49437
+            },
+            {
+              "text": "Mais toute flamme finit par faiblir, et c'est ce que je crains chaque fois que je regarde mon feu.",
+              "startMs": 49687,
+              "endMs": 54547
+            }
+          ],
+          "comprehensionPoints": [
+            "Before fire, the world was grey and foggy and ruled by dragons.",
+            "Fire brought differences: heat and cold, light and dark.",
+            "Four beings, including Gwyn, found powerful Lord Souls.",
+            "Seath, born without scales, betrayed the dragons.",
+            "The Age of Fire began, but flames always weaken."
+          ],
+          "gloss": "Before kingdoms, the world was grey and foggy and ruled by the everlasting dragons. Fire appeared and brought differences such as heat and cold. Four beings found Lord Souls in the flame. Gwyn made war on the dragons, helped by the dragon Seath, who was born without scales and betrayed his kind. The Age of Fire began, but every flame eventually weakens."
+        },
+        {
+          "id": "ds-b2-gwyn",
+          "worldId": "dark-souls",
+          "narratorId": "frampt",
+          "level": "B2",
+          "title": "Le choix de Gwyn",
+          "audio": "/audio/read-along/dark-souls/ds-b2-gwyn.mp3",
+          "durationMs": 59730,
+          "sentences": [
+            {
+              "text": "Il y a bien longtemps, j'ai vu Gwyn, le seigneur du soleil, prendre la décision la plus grave de sa vie.",
+              "startMs": 400,
+              "endMs": 6845
+            },
+            {
+              "text": "La première flamme faiblissait, et avec elle disparaissaient les différences qui donnaient un sens au monde.",
+              "startMs": 7095,
+              "endMs": 12000
+            },
+            {
+              "text": "Si elle s'éteignait, un âge de ténèbres commencerait, où régneraient la nuit sans fin et les morts-vivants.",
+              "startMs": 12250,
+              "endMs": 19013
+            },
+            {
+              "text": "Pour prolonger l'âge du feu, il fallait qu'un puissant seigneur se sacrifie en se liant à la flamme.",
+              "startMs": 19263,
+              "endMs": 25475
+            },
+            {
+              "text": "Gwyn choisit de le faire, et ses chevaliers le suivirent dans le brasier.",
+              "startMs": 25725,
+              "endMs": 28970
+            },
+            {
+              "text": "Il se consuma lentement, jusqu'à n'être plus qu'une ombre de lui-même, une coquille de cendre.",
+              "startMs": 29220,
+              "endMs": 34292
+            },
+            {
+              "text": "Pourtant, la flamme ne dure jamais éternellement, et le cycle recommence toujours.",
+              "startMs": 34542,
+              "endMs": 40953
+            },
+            {
+              "text": "Aujourd'hui, un autre héros doit décider : prolonger l'âge du feu, ou laisser venir l'âge des ténèbres.",
+              "startMs": 41203,
+              "endMs": 47853
+            },
+            {
+              "text": "À moins qu'un nouveau héros n'accepte de brûler à son tour, la flamme finira par mourir.",
+              "startMs": 48103,
+              "endMs": 53358
+            },
+            {
+              "text": "Je ris souvent, mais ce choix-là, je ne le souhaite à personne.",
+              "startMs": 53608,
+              "endMs": 59330
+            }
+          ],
+          "comprehensionPoints": [
+            "The First Flame was fading and the world was losing its balance.",
+            "Without the flame, an Age of Dark would come.",
+            "Gwyn linked himself to the flame to prolong the Age of Fire.",
+            "Gwyn burned down to a shell of ash.",
+            "A new hero must choose between Fire and Dark."
+          ],
+          "gloss": "Frampt recalls how the First Flame was fading and how Gwyn chose to link himself to it to prolong the Age of Fire, burning down to a hollow shell. A new hero now faces the same choice: keep the Age of Fire going or let the Age of Dark come. Either way, someone must pay the price."
+        }
+      ]
+    },
+    {
+      "id": "tainted-grail",
+      "name": "Tainted Grail: The Fall of Avalon",
+      "accent": "#4F8A6B",
+      "backdrop": "/images/read-along/tainted-grail/backdrop.webp",
+      "narrators": [
+        {
+          "id": "orrin",
+          "name": "L'archidruide Orrin",
+          "voice": "Chatterbox Multilingual (Damien reference)",
+          "art": {
+            "idle": "/images/read-along/tainted-grail/orrin-idle.webp",
+            "mouth": {
+              "closed": "/images/read-along/tainted-grail/orrin-closed.webp",
+              "half": "/images/read-along/tainted-grail/orrin-half.webp",
+              "open": "/images/read-along/tainted-grail/orrin-open.webp"
+            },
+            "alt": {
+              "fr": "L'archidruide Orrin, un vieux druide spectral, en version miniature",
+              "en": "Archdruid Orrin, an elderly spectral druid, in miniature chibi form"
+            }
+          }
+        },
+        {
+          "id": "caradoc",
+          "name": "Caradoc",
+          "voice": "Chatterbox Multilingual (Damien reference)",
+          "art": {
+            "idle": "/images/read-along/tainted-grail/caradoc-idle.webp",
+            "mouth": {
+              "closed": "/images/read-along/tainted-grail/caradoc-closed.webp",
+              "half": "/images/read-along/tainted-grail/caradoc-half.webp",
+              "open": "/images/read-along/tainted-grail/caradoc-open.webp"
+            },
+            "alt": {
+              "fr": "Caradoc, un guerrier usé par les années, en version miniature",
+              "en": "Caradoc, a weathered warrior, in miniature chibi form"
+            }
+          }
+        }
+      ],
+      "passages": [
+        {
+          "id": "tg-b1-avalon",
+          "worldId": "tainted-grail",
+          "narratorId": "orrin",
+          "level": "B1",
+          "title": "L'île d'Avalon",
+          "audio": "/audio/read-along/tainted-grail/tg-b1-avalon.mp3",
+          "durationMs": 50242,
+          "sentences": [
+            {
+              "text": "Je suis Orrin, un vieux druide, et je vous parle comme on parle au coin du feu.",
+              "startMs": 400,
+              "endMs": 5139
+            },
+            {
+              "text": "Avalon est une île ancienne, entourée par la mer, où vivaient autrefois des êtres très anciens.",
+              "startMs": 5389,
+              "endMs": 10466
+            },
+            {
+              "text": "Il y a longtemps, le roi Arthur y est arrivé avec des survivants qui fuyaient une terrible maladie.",
+              "startMs": 10716,
+              "endMs": 16449
+            },
+            {
+              "text": "Sur l'île, une force mystérieuse, que l'on nomme la Wyrdness, pouvait créer des monstres comme des royaumes.",
+              "startMs": 16699,
+              "endMs": 23062
+            },
+            {
+              "text": "Pour la retenir, on a dressé de grandes pierres, des menhirs, dessinés par le magicien Merlin.",
+              "startMs": 23312,
+              "endMs": 29366
+            },
+            {
+              "text": "Ces pierres ont protégé les gens pendant des siècles.",
+              "startMs": 29616,
+              "endMs": 33939
+            },
+            {
+              "text": "Mais aujourd'hui, elles s'affaiblissent, et la Wyrdness se répand de nouveau sur l'île.",
+              "startMs": 34189,
+              "endMs": 40263
+            },
+            {
+              "text": "La maladie revient aussi, et la terre souffre avec ses habitants.",
+              "startMs": 40513,
+              "endMs": 45608
+            },
+            {
+              "text": "Voilà pourquoi tant de gens ont peur de perdre leur pays.",
+              "startMs": 45858,
+              "endMs": 49842
+            }
+          ],
+          "comprehensionPoints": [
+            "Avalon is an ancient island surrounded by the sea.",
+            "Arthur came there with survivors fleeing a terrible illness.",
+            "The Wyrdness is a mysterious force that can create monsters and realms.",
+            "Standing stones designed by Merlin held it back.",
+            "The stones are now weakening and the Wyrdness is spreading again."
+          ],
+          "gloss": "Orrin, an old druid, tells how King Arthur came to the ancient island of Avalon with survivors fleeing a terrible illness. A mysterious force, the Wyrdness, was held back by great standing stones designed by Merlin. Now the stones are growing weak, the Wyrdness is spreading again and the sickness is coming back."
+        },
+        {
+          "id": "tg-b1-prisoner",
+          "worldId": "tainted-grail",
+          "narratorId": "caradoc",
+          "level": "B1",
+          "title": "Le prisonnier de l'île",
+          "audio": "/audio/read-along/tainted-grail/tg-b1-prisoner.mp3",
+          "durationMs": 41074,
+          "sentences": [
+            {
+              "text": "Je m'appelle Caradoc, et je ne meurs pas, ce qui n'est pas toujours une chance.",
+              "startMs": 400,
+              "endMs": 4071
+            },
+            {
+              "text": "Un jour, j'ai décidé d'ouvrir les portes d'un asile sur une petite île.",
+              "startMs": 4321,
+              "endMs": 8298
+            },
+            {
+              "text": "Là-bas, on enfermait des malades de la Mort rouge, loin de tous.",
+              "startMs": 8548,
+              "endMs": 12013
+            },
+            {
+              "text": "Parmi eux, il y avait un prisonnier, malade comme les autres.",
+              "startMs": 12263,
+              "endMs": 15728
+            },
+            {
+              "text": "Je l'ai libéré, et une tempête l'a ensuite jeté sur les rives d'Avalon.",
+              "startMs": 15978,
+              "endMs": 20905
+            },
+            {
+              "text": "Ce prisonnier porte en lui un morceau de l'âme du roi Arthur.",
+              "startMs": 21155,
+              "endMs": 24883
+            },
+            {
+              "text": "Grâce à ce morceau, sa maladie a disparu, et il peut traverser les terres où règne la Wyrdness.",
+              "startMs": 25133,
+              "endMs": 30507
+            },
+            {
+              "text": "Mon but est de détruire l'âme d'Arthur, pour que ce cycle de malheur s'arrête enfin.",
+              "startMs": 30757,
+              "endMs": 36252
+            },
+            {
+              "text": "Alors je l'aide à chercher les autres morceaux, même si cela me coûte.",
+              "startMs": 36502,
+              "endMs": 40674
+            }
+          ],
+          "comprehensionPoints": [
+            "Caradoc cannot die.",
+            "He freed a prisoner from an asylum on an island.",
+            "The prisoners there were sick with the Red Death.",
+            "The prisoner carries a fragment of King Arthur's soul.",
+            "Caradoc wants to destroy Arthur's soul to end the cycle of misfortune."
+          ],
+          "gloss": "Caradoc, who cannot die, explains how he opened the doors of an asylum on a small island where people sick with the Red Death were kept. He freed one prisoner, who carries a fragment of King Arthur's soul. It cured the illness and lets the prisoner cross the Wyrdness. Caradoc wants to destroy Arthur's soul and help find its remaining pieces."
+        },
+        {
+          "id": "tg-b2-arthur",
+          "worldId": "tainted-grail",
+          "narratorId": "orrin",
+          "level": "B2",
+          "title": "La chute du roi Arthur",
+          "audio": "/audio/read-along/tainted-grail/tg-b2-arthur.mp3",
+          "durationMs": 67902,
+          "sentences": [
+            {
+              "text": "On raconte tant de légendes sur le roi Arthur que l'on oublie souvent l'homme qu'il fut.",
+              "startMs": 400,
+              "endMs": 4965
+            },
+            {
+              "text": "Quand une terrible peste, la Mort rouge, ravagea sa patrie, il conduisit les survivants vers Avalon.",
+              "startMs": 5215,
+              "endMs": 10956
+            },
+            {
+              "text": "Il lui fallut combattre les anciens maîtres de l'île, des êtres à quatre bras qui dominaient la Wyrdness.",
+              "startMs": 11206,
+              "endMs": 15910
+            },
+            {
+              "text": "Bien que ses ennemis aient été plus puissants, il refusa de céder.",
+              "startMs": 16160,
+              "endMs": 20170
+            },
+            {
+              "text": "Avec l'aide de Merlin, il tenta des expériences désespérées, sur d'autres hommes et même sur lui-même.",
+              "startMs": 20420,
+              "endMs": 27714
+            },
+            {
+              "text": "Au prix de nombreux sacrifices, l'humanité remporta la victoire, et Merlin dressa les menhirs pour retenir la Wyrdness.",
+              "startMs": 27964,
+              "endMs": 35082
+            },
+            {
+              "text": "Mais le roi, qui avait d'abord de nobles intentions, devint obsédé par la victoire et par sa gloire.",
+              "startMs": 35332,
+              "endMs": 41243
+            },
+            {
+              "text": "Cette obsession lui fit oublier le prix que d'autres payaient.",
+              "startMs": 41493,
+              "endMs": 47821
+            },
+            {
+              "text": "Six siècles plus tard, il ne reste de lui qu'une légende et des morceaux d'âme dispersés.",
+              "startMs": 48071,
+              "endMs": 61560
+            },
+            {
+              "text": "Et moi, je sais qu'un dernier morceau existe : son humanité, cachée dans un simple pêcheur.",
+              "startMs": 61810,
+              "endMs": 67502
+            }
+          ],
+          "comprehensionPoints": [
+            "Arthur led survivors of the Red Death to Avalon.",
+            "His enemies on the island were stronger than he was.",
+            "He and Merlin carried out desperate experiments.",
+            "Merlin raised the standing stones to hold back the Wyrdness.",
+            "Arthur became obsessed with victory and glory.",
+            "Six centuries later only a legend and fragments of his soul remain."
+          ],
+          "gloss": "Orrin recounts how Arthur led survivors of the Red Death to Avalon, fought its four-armed ancient masters, and with Merlin tried desperate experiments. Humanity won at great cost and Merlin raised the standing stones. But Arthur grew obsessed with victory and glory, forgot the price others paid, and six centuries later only a legend and scattered fragments of his soul remain, including his humanity, hidden in a simple fisherman."
+        },
+        {
+          "id": "tg-b2-menhirs",
+          "worldId": "tainted-grail",
+          "narratorId": "caradoc",
+          "level": "B2",
+          "title": "Les menhirs et Kamelot",
+          "audio": "/audio/read-along/tainted-grail/tg-b2-menhirs.mp3",
+          "durationMs": 62385,
+          "sentences": [
+            {
+              "text": "J'ai vu naître Kamelot, et je vois maintenant ce qu'il en reste.",
+              "startMs": 400,
+              "endMs": 6003
+            },
+            {
+              "text": "Après la victoire, les menhirs de Merlin tenaient la Wyrdness à distance, et la paix semblait durable.",
+              "startMs": 6253,
+              "endMs": 13438
+            },
+            {
+              "text": "Mais six siècles ont passé, et ces pierres perdent leur pouvoir l'une après l'autre.",
+              "startMs": 13688,
+              "endMs": 20798
+            },
+            {
+              "text": "À mesure qu'elles s'éteignent, la Wyrdness se répand, et la Mort rouge revient.",
+              "startMs": 21048,
+              "endMs": 26163
+            },
+            {
+              "text": "Le royaume de Kamelot, dont la fierté a disparu, se prépare à une guerre contre les tribus voisines.",
+              "startMs": 26413,
+              "endMs": 33389
+            },
+            {
+              "text": "Les alliances sont fragiles, et les relations avec les villes voisines restent tendues.",
+              "startMs": 33639,
+              "endMs": 38982
+            },
+            {
+              "text": "C'est dans ce désordre que j'ai libéré un prisonnier malade, auquel j'ai confié une tâche difficile.",
+              "startMs": 39232,
+              "endMs": 45448
+            },
+            {
+              "text": "Il faut que nous retrouvions les morceaux de l'âme d'Arthur, cachés dans son épée, son bouclier et sa couronne.",
+              "startMs": 45698,
+              "endMs": 51976
+            },
+            {
+              "text": "Quoique cette tâche me paraisse effrayante, je la mènerai jusqu'au bout.",
+              "startMs": 52226,
+              "endMs": 57045
+            },
+            {
+              "text": "Je ne veux plus de rois immortels : je veux que ce cycle de malheur finisse.",
+              "startMs": 57295,
+              "endMs": 61985
+            }
+          ],
+          "comprehensionPoints": [
+            "Merlin's menhirs once held the Wyrdness back.",
+            "They are now losing their power and the Red Death is returning.",
+            "Kamelot is preparing for war against neighbouring tribes.",
+            "Its relations with nearby towns and garrisons are tense.",
+            "Caradoc wants to find Arthur's soul fragments in the sword, shield and crown."
+          ],
+          "gloss": "Caradoc saw Kamelot being founded and now sees what is left of it. The menhirs are losing their power, the Wyrdness spreads and the Red Death returns, while Kamelot prepares for war and its alliances are fragile. Caradoc sent a sick prisoner to find the fragments of Arthur's soul, hidden in his sword, shield and crown, because he wants the cycle to end."
+        }
+      ]
+    }
+  ]
+}

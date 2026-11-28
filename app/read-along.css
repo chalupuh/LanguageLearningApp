@@ -1,0 +1,55 @@
+/* ── Shared ─────────────────────────────────────────────────────── */
+.read-along-view{max-width:1100px;margin:0 auto;padding:48px 28px 110px}.read-along-view>header{max-width:720px}.read-along-view h1{margin:8px 0 16px;font-size:clamp(2rem,4vw,3.5rem)}.read-along-view h2{margin:0;font:normal 1.5rem/1.2 Georgia,serif;color:var(--ink)}.read-along-view h3{margin:0;color:var(--muted);font-size:.9rem}.read-along-view p{max-width:65ch;line-height:1.65;color:var(--muted)}.read-along-view .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ── Empty / world cards (Milestone 1) ─────────────────────────── */
+.read-along-empty,.read-along-world{margin-top:28px;padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 10px 28px color-mix(in srgb,var(--ink) 7%,transparent)}.read-along-worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.read-along-world{border-top:5px solid var(--read-along-accent,var(--coral));margin-top:0}.read-along-world section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.read-along-world ul{display:grid;gap:8px;padding:0;margin:10px 0 0;list-style:none}.read-along-world li{display:grid;gap:3px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--paper) 70%,var(--card));font-size:.9rem}.read-along-world li span{color:var(--muted);font-size:.8rem}
+
+/* Passage buttons */
+.read-along-passage-btn{display:grid;gap:3px;min-height:44px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;font:inherit;font-size:1rem;padding:0;width:100%}.read-along-passage-btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:4px}.read-along-passage-btn:hover{opacity:.8}
+
+/* ── Actions (shared buttons) ───────────────────────────────────── */
+.read-along-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.read-along-actions button{min-height:44px;padding:10px 16px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}.read-along-actions .primary{background:var(--ink);color:var(--card)}.read-along-actions button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+
+/* ── Passage player ─────────────────────────────────────────────── */
+.read-along-player{max-width:780px;margin:28px auto 0;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 10px 28px color-mix(in srgb,var(--ink) 7%,transparent)}.read-along-player-header{margin-bottom:20px;text-align:center}.read-along-player-header p{margin:0 auto}
+
+/* Back button */
+.read-along-back{display:inline-block;margin-bottom:12px;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 16px;color:var(--muted);cursor:pointer;font:inherit;font-size:.85rem;line-height:1.5}.read-along-back:hover{color:var(--ink);border-color:var(--line-strong)}.read-along-back:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* ── Stage (backdrop + narrator) ────────────────────────────────── */
+.read-along-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;height:220px;border-radius:16px;overflow:hidden;background:var(--paper);margin-bottom:20px}.read-along-stage::before{content:"";position:absolute;inset:0;background-image:var(--read-along-backdrop);background-size:cover;background-position:center;opacity:.3;pointer-events:none}.read-along-narrator{position:relative;width:120px;height:120px;flex-shrink:0}.read-along-narrator-img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:var(--card);box-shadow:0 4px 12px color-mix(in srgb,var(--ink) 12%,transparent)}
+
+/* ── Timeline ───────────────────────────────────────────────────── */
+.read-along-timeline{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}.read-along-timeline-bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.read-along-timeline-fill{height:100%;border-radius:3px;background:var(--read-along-accent,var(--coral));transition:width .1s linear}
+
+/* ── Controls ───────────────────────────────────────────────────── */
+.read-along-controls{display:flex;justify-content:center;gap:12px;margin-bottom:12px}.read-along-controls button{min-height:44px;padding:8px 24px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.95rem;display:flex;align-items:center;gap:6px}.read-along-controls button:hover{background:color-mix(in srgb,var(--ink) 6%,var(--card))}.read-along-controls button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.read-along-controls button:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── Preparing state ────────────────────────────────────────────── */
+.read-along-preparing{text-align:center;color:var(--muted);font-size:.9rem;margin:8px 0 0}
+
+/* ── Error state ────────────────────────────────────────────────── */
+.read-along-error{text-align:center;padding:16px 0;margin-bottom:12px}.read-along-error p{color:var(--coral);margin:0 0 12px}
+
+/* ── Transcript ─────────────────────────────────────────────────── */
+.read-along-transcript{margin-top:24px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper);line-height:1.7;font-size:1rem;color:var(--ink)}.read-along-transcript p{margin:0 0 12px;padding:4px 8px;border-radius:6px;max-width:none;transition:background .15s ease,color .15s ease}.read-along-transcript p:last-child{margin-bottom:0}.read-along-transcript-active{background:color-mix(in srgb,var(--read-along-accent,var(--coral)) 18%,transparent);color:var(--ink);font-weight:600}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+.read-along-summary{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.read-along-summary label{display:block;margin:12px 0 8px;font-size:1rem;color:var(--ink)}
+.read-along-summary textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:1rem;line-height:1.6;resize:vertical}
+.read-along-summary textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.read-along-summary form p{margin:8px 0 0;font-size:.9rem}
+.read-along-summary .read-along-actions{margin-top:14px}
+.read-along-summary button:disabled{opacity:.55;cursor:not-allowed}
+.read-along-summary p.read-along-summary-error{color:var(--coral)}
+.read-along-feedback{margin-top:20px;padding:18px;border-inline-start:4px solid var(--read-along-accent,var(--coral));border-radius:10px;background:var(--paper);overflow-wrap:anywhere}
+.read-along-feedback h3,.read-along-feedback h4{color:var(--ink);margin:0;font-size:1rem}
+.read-along-feedback h4{margin-top:14px}
+.read-along-feedback p,.read-along-feedback ul{margin:6px 0 0;line-height:1.6}
+
+@media(max-width:850px){.read-along-view{padding:32px 18px 105px}.read-along-worlds{grid-template-columns:1fr}.read-along-player{margin:20px -18px 0;border-radius:16px 16px 0 0;padding:20px 16px}.read-along-stage{height:180px}.read-along-narrator{width:100px;height:100px}}
+@media(max-width:520px){.read-along-stage::before{background-image:var(--read-along-phone-backdrop,var(--read-along-backdrop))}.read-along-timeline{gap:6px;font-size:.8rem}.read-along-controls button{padding:6px 16px;font-size:.85rem}}
+
+/* ── Reduced motion ─────────────────────────────────────────────── */
+@media(prefers-reduced-motion:reduce){.read-along-view *{transition:none!important;animation:none!important}.read-along-timeline-fill{transition:none!important}}
