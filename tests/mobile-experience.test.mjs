@@ -19,6 +19,19 @@ test("mobile navigation keeps primary learning destinations reachable without ho
  assert.match(page,/<MobileNavigation language=\{language\}/);assert.match(layout,/mobile-navigation\.css/);
 });
 
+test("Games is French-only in navigation and when restoring a direct link",async()=>{
+ const [nav,page]=await Promise.all([
+  readFile(new URL("app/mobile-navigation.tsx",root),"utf8"),
+  readFile(new URL("app/page.tsx",root),"utf8"),
+ ]);
+ const desktopNav=page.split("\n").find(line=>line.includes("const navigation="));
+ assert.match(desktopNav,/language==="sv"\?\["today","swedish","library","handsfree"/);
+ assert.match(desktopNav,/language==="es"\?\["today","spanish","library","handsfree"/);
+ assert.match(desktopNav,/:\["today","library","games","readalong","handsfree"/);
+ assert.match(nav,/language==="fr"&&<button onClick=\{\(\)=>go\("games"\)\}/);
+ assert.match(page,/if\(target==="games"\)\{\s*if\(language==="fr"\)setView\("games"\);\s*else\{window\.history\.replaceState\(null,"","#today"\);setView\("today"\)\}/);
+});
+
 test("mobile lessons remain usable around the keyboard, dock, motion settings and loading failures",async()=>{
  const [css,page,guide]=await Promise.all([
   readFile(new URL("app/mobile-navigation.css",root),"utf8"),

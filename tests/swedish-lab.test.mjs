@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import {createElement} from "react";
+import {renderToStaticMarkup} from "react-dom/server";
+import ts from "typescript";
 import {swedishWordClues} from "../content/swedish-word-help.ts";
+import {swedishDictations} from "../content/swedish-lab.ts";
 import {speechVersion,speechInstructions} from "../lib/speech-policy.ts";
 import {swedishPassages} from "../content/swedish-passages.ts";
-import {validSwedishLabState,normalizeSwedish,evaluateSwedishDictation,sentenceAnswerIsCorrect,dailySwedishIndex} from "../lib/swedish-lab.ts";
+import {validSwedishLabState,normalizeSwedish,evaluateSwedishDictation,swedishDictationLetterCorrections,sentenceAnswerIsCorrect,dailySwedishIndex} from "../lib/swedish-lab.ts";
 
 const content=fs.readFileSync(new URL("../content/swedish-lab.ts",import.meta.url),"utf8");
 
@@ -54,6 +58,37 @@ test("dictation distinguishes Swedish marks from other listening errors",()=>{
   assert.equal(evaluateSwedishDictation("Affären är stängd!","Affären är stängd."),"correct");
   assert.equal(evaluateSwedishDictation("Affaren ar stangd","Affären är stängd."),"marks");
   assert.equal(evaluateSwedishDictation("Affären är öppen","Affären är stängd."),"retry");
+});
+
+test("dictation explains the exact Swedish letters without treating a changed word as a spelling slip",()=>{
+  assert.deepEqual(swedishDictationLetterCorrections("Forlat, jag forstar inte", "Förlåt, jag förstår inte."), [
+    { actual: "o", expected: "ö", word: "förlåt" }, { actual: "a", expected: "å", word: "förlåt" },
+    { actual: "o", expected: "ö", word: "förstår" }, { actual: "a", expected: "å", word: "förstår" },
+  ]);
+  assert.deepEqual(swedishDictationLetterCorrections("AFFAREN A\u0308R STÄNGD!", "Affären är stängd."), [
+    { actual: "a", expected: "ä", word: "affären" },
+  ]);
+  assert.deepEqual(swedishDictationLetterCorrections("Affären är öppen", "Affären är stängd."), []);
+});
+
+test("dictation and mystery clip controls hide the answer on the initial screen", async () => {
+  const componentFile = new URL("../app/swedish-listening-exercises.tsx", import.meta.url);
+  const { outputText } = ts.transpileModule(fs.readFileSync(componentFile, "utf8"), {
+    compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  const code = outputText.replace(/from "([^"]+)"/g, (_, path) =>
+    `from "${path.startsWith(".") ? new URL(path + ".ts", componentFile).href : import.meta.resolve(path)}"`);
+  const { Dictation, SoundPairs } = await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
+  const props = { audio: { active: "", activeRate: 1, busy: "", play: async () => {}, stop() {} }, completed: [], onComplete() {} };
+  const dictation = renderToStaticMarkup(createElement(Dictation, props));
+  assert.match(dictation, />Play sentence<\/button>/);
+  assert.match(dictation, /aria-expanded="false">Show sentence<\/button>/);
+  assert.ok(!dictation.includes(swedishDictations[0].text));
+  assert.ok(!dictation.includes(swedishDictations[0].meaning));
+  assert.doesNotMatch(dictation, /Help with a few words|aria-label="[^"]*Nikki/);
+  const pairs = renderToStaticMarkup(createElement(SoundPairs, props));
+  assert.match(pairs, />Play mystery clip<\/button>/);
+  assert.doesNotMatch(pairs, /class="choice-row"|Which word means/);
 });
 
 test("saved Swedish lab state is bounded and validated",()=>{

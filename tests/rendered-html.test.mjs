@@ -102,16 +102,36 @@ test("Paris progress uses bounded practice milestones, not a B2 proficiency scor
   const renderedJs=ts.transpileModule(renderSource,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText.replaceAll('"react/jsx-runtime"',JSON.stringify(import.meta.resolve("react/jsx-runtime")));
   const {default:ProgressJourney}=await import(`data:text/javascript;base64,${Buffer.from(renderedJs).toString("base64")}`);
   const {createElement}=await import("react"),{renderToStaticMarkup}=await import("react-dom/server");
-  for(const language of ["fr","sv","es"]){
-    const html=renderToStaticMarkup(createElement(ProgressJourney,{language,xp:2500,frenchXp:1000,swedishXp:750,spanishXp:750,completed:1,saved:1,days:1,speaking:1,onPractice:()=>{}}));
-    assert.match(html,/aria-valuenow="2500"/);assert.match(html,/--tower-fill:50%/);
+  const renderProgress = (props) => renderToStaticMarkup(createElement(ProgressJourney, {
+    xp:2500, frenchXp:1000, swedishXp:600, spanishXp:900, completed:1, saved:1, days:1, speaking:1, onPractice:()=>{}, ...props,
+  }));
+  for(const [language,name,xp,percent,motif] of [
+    ["fr","French",1000,20,"tower"],
+    ["sv","Swedish",600,12,"fish"],
+    ["es","Spanish",900,18,"speech bubble"],
+  ]){
+    const html=renderProgress({language});
+    assert.match(html,new RegExp(`aria-label="${name} practice XP milestone"[^>]*aria-valuenow="${xp}"[^>]*aria-valuetext="${xp} ${name} XP, ${percent} percent`));
+    assert.ok(html.includes(`--tower-fill:${percent}%`));
+    assert.ok(html.includes(`<strong>${percent}%</strong><span>of your ${name} practice milestone`));
+    assert.ok(html.includes(`Only ${name} practice fills your ${motif}.`));
+    assert.match(html,language==="sv"?/<strong>600 <small>XP<\/small>/:/<strong>2,500 <small>XP<\/small>/);
     assert.match(html,language==="sv"?/class="swedish-fish"/:language==="es"?/class="spanish-bubble"/:/class="eiffel-tower"/);
     if(language!=="fr")assert.doesNotMatch(html,/class="eiffel-tower"/);
     if(language!=="sv")assert.doesNotMatch(html,/class="swedish-fish"/);
     if(language!=="es")assert.doesNotMatch(html,/class="spanish-bubble"/);
-    assert.match(html,/French \+ Swedish \+ Spanish XP/);assert.match(html,/Spanish <b>750 XP/);
+    if(language==="sv")assert.doesNotMatch(html,/Spanish <b>900 XP/);
+    else assert.match(html,/Spanish <b>900 XP/);
     if(language==="es"){assert.match(html,/Your Spanish journey/);assert.match(html,/Poco a poco/);assert.match(html,/>Hola</);}
   }
+  const nonFrenchOnly = renderProgress({xp:5000, frenchXp:0, swedishXp:3000, spanishXp:2000});
+  assert.match(nonFrenchOnly,/aria-valuenow="0"/);
+  assert.match(nonFrenchOnly,/--tower-fill:0%/);
+  assert.match(nonFrenchOnly,/<strong>5,000 <small>XP<\/small>/);
+  const frenchOnly = renderProgress({language:"sv", xp:5000, frenchXp:5000, swedishXp:0, spanishXp:0});
+  assert.match(frenchOnly,/aria-valuenow="0"/);
+  assert.match(frenchOnly,/class="swedish-fish"[^>]*--tower-fill:0%/);
+  assert.match(frenchOnly,/<strong>0 <small>XP<\/small>/);
   assert.match(source, /🥐.*☕.*🧸/);
   assert.match(await readFile(new URL("app/progress-journey.css", root), "utf8"), /prefers-reduced-motion/);
 });

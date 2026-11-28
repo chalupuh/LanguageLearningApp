@@ -4,6 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { learnerProgress } from "../../../db/schema";
 import { authorizeLearningRequest as authorizeAppRequest } from "../learning-track";
+import { preserveSwedishCourseProgress } from "../../../lib/swedish-lab";
 
 export async function GET(request: Request) {
   const auth = authorizeAppRequest(request);
@@ -39,16 +40,22 @@ export async function PUT(request: Request) {
   if(match===null)return Response.json({error:"Refresh the app before saving. This version protects newer progress on your other devices."},{status:428});
   const expected=Number(match);if(!Number.isSafeInteger(expected)||expected<0)return Response.json({error:"Invalid progress revision."},{status:400});
   try {
+  const db=getDb();
   if(auth.language==="fr"){
     const course=await frenchCourseContext(user.userId,false);
     state.frenchCourse=course.course;
     state.courseCompleted=course.completed;
     if(course.course!=="legacy")state.completed=course.completed;
   }
+  if(auth.language==="sv"){
+    const [prior]=expected>0?await db.select({state:learnerProgress.state}).from(learnerProgress)
+      .where(and(eq(learnerProgress.userId,user.userId),eq(learnerProgress.updatedAt,expected))).limit(1):[];
+    const saved=prior?JSON.parse(prior.state).swedishLab:undefined;
+    state.swedishLab=preserveSwedishCourseProgress(state.swedishLab,saved);
+  }
   const serialized = JSON.stringify(state);
   if (new TextEncoder().encode(serialized).length > 250_000) return Response.json({ error: "Progress data is too large. Export a backup and shorten older notes before retrying." }, { status: 413 });
     const updatedAt = Math.max(Date.now(),expected+1);
-    const db=getDb();
     const written=expected===0?await db.insert(learnerProgress).values({userId:user.userId,email:user.email,state:serialized,updatedAt}).onConflictDoNothing().returning():await db.update(learnerProgress).set({email:user.email,state:serialized,updatedAt}).where(and(eq(learnerProgress.userId,user.userId),eq(learnerProgress.updatedAt,expected))).returning();
     if(!written.length)return Response.json({error:"Progress changed on another device. Merge and retry."},{status:409});
     if(auth.language!=="fr"&&["auto","classic","autumn","halloween","winter","valentine","spring","summer"].includes(state.holidayTheme)){

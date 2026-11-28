@@ -1,0 +1,172 @@
+.swedish-starter, .swedish-starter-card {
+  --starter-paper: #f4f9ff;
+  --starter-navy: #142e48;
+  --starter-blue: #154b76;
+  --starter-line: #a9c3da;
+  --starter-gold: #f4cb61;
+  color: var(--starter-navy);
+}
+
+.swedish-starter {
+  max-width: 770px;
+  margin: 26px auto 60px;
+  width: calc(100% - 28px);
+}
+
+.swedish-starter-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--starter-paper);
+  color: var(--starter-navy);
+  font-size: .875rem;
+}
+
+.swedish-starter-lesson, .swedish-starter-card {
+  border: 1px solid var(--starter-line);
+  border-radius: 20px;
+  border-top: 5px solid var(--starter-gold);
+  background: var(--starter-paper);
+  padding: clamp(18px, 4vw, 38px);
+}
+
+.swedish-starter-card {
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.swedish-starter-card .eyebrow { color: var(--starter-blue); }
+.swedish-starter h1, .swedish-starter-card h2 { color: inherit; line-height: 1.12; margin: 0 0 10px; }
+.swedish-starter h1 { font-size: clamp(1.7rem, 5vw, 2.75rem); }
+.swedish-starter p, .swedish-starter-card p { color: inherit; line-height: 1.5; }
+.swedish-starter-card p:last-child { margin-bottom: 0; }
+
+.swedish-course { margin: 24px 0 32px; }
+.swedish-course > h2 { margin: 0 0 14px; }
+.swedish-course-grid, .swedish-milestone-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.swedish-course-grid .swedish-starter-card {
+  align-items: flex-start;
+  flex-direction: column;
+  margin: 0;
+  padding: 16px;
+}
+.swedish-course-grid .swedish-starter-card h2 { font-size: 1.25rem; }
+.swedish-course-grid .swedish-starter-card button { margin-top: auto; }
+.swedish-milestone-list > div { padding: 12px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.swedish-milestone-list h3 { margin: 0; }
+
+.swedish-starter button, .swedish-starter-primary {
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.swedish-starter-primary, .swedish-starter button.swedish-starter-primary {
+  border: 1px solid var(--starter-blue);
+  background: var(--starter-blue);
+  color: white;
+}
+
+.swedish-starter-toolbar button, .swedish-starter button.swedish-starter-text {
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.swedish-starter-phrases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.swedish-starter-phrases > div {
+  background: white;
+  border: 1px solid var(--starter-line);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.swedish-starter-phrases p:first-child {
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  font-weight: 650;
+  margin: 0 0 8px;
+}
+
+.swedish-starter-audio, .swedish-starter-choices, .swedish-starter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.swedish-starter-glosses {
+  padding-inline-start: 1.25rem;
+  line-height: 1.6;
+}
+
+.swedish-starter-response {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--starter-blue);
+  background: #e6f1fc;
+  border-radius: 0 10px 10px 0;
+}
+
+.swedish-starter-response p { margin: 0 0 5px; }
+.swedish-starter-response p[lang="sv"] { font-weight: 650; }
+
+.swedish-starter-audio button, .swedish-starter-choices button {
+  background: white;
+  border: 1px solid var(--starter-line);
+  color: var(--starter-blue);
+}
+
+.swedish-starter-choices button[aria-disabled="true"] { cursor: default; }
+.swedish-starter button:focus-visible, .swedish-starter-card button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -5px;
+}
+
+.swedish-starter [role="status"]:empty { margin: 0; }
+.swedish-starter [role="alert"] { color: #81231c; }
+
+@media (max-width: 580px) {
+  .swedish-starter { margin: 14px auto 24px; }
+  .swedish-starter-choices { display: grid; }
+}
+
+.topbar .avatar.language-avatar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .875rem;
+  box-shadow: none;
+}
+
+.language-avatar b { font-size: .9em; }

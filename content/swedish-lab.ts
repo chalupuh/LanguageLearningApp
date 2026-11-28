@@ -9,40 +9,43 @@ export const swedishFoundations = [
 ] as const;
 
 export const swedishSentences = [
+  {id:"starter-name",prompt:"My name is Anna.",tokens:["Jag","heter","Anna"],answers:[["Jag","heter","Anna"]],note:"Start with Jag heter, then add your name."},
+  {id:"starter-coffee",prompt:"I would like a coffee.",tokens:["Jag","vill ha","en kaffe"],answers:[["Jag","vill ha","en kaffe"]],note:"Keep vill ha together here. Put what you want after it."},
+  {id:"starter-repeat",prompt:"Can you say it again?",tokens:["Kan","du","säga det","igen"],answers:[["Kan","du","säga det","igen"]],note:"Start with Kan du, then add what you want the person to do."},
+  {id:"negation",prompt:"I do not understand.",tokens:["Jag","förstår","inte"],answers:[["Jag","förstår","inte"]],note:"Put inte after förstår to say you don’t understand."},
+  {id:"question-name",prompt:"What is your name?",tokens:["Vad","heter","du"],answers:[["Vad","heter","du"]],note:"Vad asks what. Follow it with heter and then du."},
+  {id:"question-cost",prompt:"How much does it cost?",tokens:["Vad","kostar","det"],answers:[["Vad","kostar","det"]],note:"Start the question with Vad, followed by kostar and then det."},
+  {id:"location",prompt:"The station is over there.",tokens:["Stationen","ligger","där","borta"],answers:[["Stationen","ligger","där","borta"]],note:"Keep där borta together at the end to say over there."},
+  {id:"request",prompt:"Can we have water?",tokens:["Kan","vi","få","vatten"],answers:[["Kan","vi","få","vatten"]],note:"Start with Kan vi få, then add what you’re asking for."},
   {id:"v2-idag",prompt:"I work today.",tokens:["I dag","jobbar","jag"],answers:[["I dag","jobbar","jag"]],note:"When time comes first, the verb still stays second."},
   {id:"v2-imorgon",prompt:"Tomorrow I drink coffee.",tokens:["I morgon","dricker","jag","kaffe"],answers:[["I morgon","dricker","jag","kaffe"]],note:"Swedish main clauses usually keep the verb in position two."},
-  {id:"question-name",prompt:"What is your name?",tokens:["Vad","heter","du"],answers:[["Vad","heter","du"]],note:"Question word + verb + person."},
-  {id:"question-cost",prompt:"How much does it cost?",tokens:["Vad","kostar","det"],answers:[["Vad","kostar","det"]],note:"The present-tense verb comes before the subject in this question."},
-  {id:"negation",prompt:"I do not understand.",tokens:["Jag","förstår","inte"],answers:[["Jag","förstår","inte"]],note:"In a simple main clause, inte normally follows the verb."},
-  {id:"location",prompt:"The station is over there.",tokens:["Stationen","ligger","där","borta"],answers:[["Stationen","ligger","där","borta"]],note:"ligger is often used for where a place is located."},
-  {id:"request",prompt:"Can we have water?",tokens:["Kan","vi","få","vatten"],answers:[["Kan","vi","få","vatten"]],note:"Kan vi få…? is a useful polite request frame."},
   {id:"fika-plan",prompt:"Would you like to have a fika after work?",tokens:["Vill","du","ta","en","fika","efter","jobbet"],answers:[["Vill","du","ta","en","fika","efter","jobbet"]],note:"Vill du…? makes an invitation or asks what someone wants."},
 ] as const;
 
 export const swedishNouns = [
-  {id:"kaffe",article:"ett",noun:"kaffe",definite:"kaffet",plural:"kaffen",meaning:"coffee",group:"Café"},
-  {id:"bord",article:"ett",noun:"bord",definite:"bordet",plural:"bord",meaning:"table",group:"Café"},
-  {id:"bulle",article:"en",noun:"bulle",definite:"bullen",plural:"bullar",meaning:"bun",group:"Café"},
-  {id:"meny",article:"en",noun:"meny",definite:"menyn",plural:"menyer",meaning:"menu",group:"Café"},
-  {id:"station",article:"en",noun:"station",definite:"stationen",plural:"stationer",meaning:"station",group:"Travel"},
-  {id:"buss",article:"en",noun:"buss",definite:"bussen",plural:"bussar",meaning:"bus",group:"Travel"},
-  {id:"rum",article:"ett",noun:"rum",definite:"rummet",plural:"rum",meaning:"room",group:"Travel"},
-  {id:"gata",article:"en",noun:"gata",definite:"gatan",plural:"gator",meaning:"street",group:"Travel"},
-  {id:"äpple",article:"ett",noun:"äpple",definite:"äpplet",plural:"äpplen",meaning:"apple",group:"Everyday"},
-  {id:"påse",article:"en",noun:"påse",definite:"påsen",plural:"påsar",meaning:"bag",group:"Everyday"},
-  {id:"kort",article:"ett",noun:"kort",definite:"kortet",plural:"kort",meaning:"card",group:"Everyday"},
-  {id:"affär",article:"en",noun:"affär",definite:"affären",plural:"affärer",meaning:"shop",group:"Everyday"},
+  {id:"bulle",article:"en",noun:"bulle",definite:"bullen",plural:"bullar",meaning:"bun",group:"Café",example:"En bulle, tack.",translation:"A bun, please."},
+  {id:"bord",article:"ett",noun:"bord",definite:"bordet",plural:"bord",meaning:"table",group:"Café",example:"Ett bord för två, tack.",translation:"A table for two, please."},
+  {id:"meny",article:"en",noun:"meny",definite:"menyn",plural:"menyer",meaning:"menu",group:"Café",example:"Kan jag få en meny?",translation:"Can I have a menu?"},
+  {id:"kaffe",article:"ett",noun:"kaffe",definite:"kaffet",plural:"kaffen",meaning:"coffee",group:"Café",example:"En kaffe, tack.",translation:"A coffee, please.",context:"Use en kaffe to order one cup. The word kaffe itself is ett in the sense of the drink or a type of coffee."},
+  {id:"station",article:"en",noun:"station",definite:"stationen",plural:"stationer",meaning:"station",group:"Travel",example:"Finns det en station här?",translation:"Is there a station here?"},
+  {id:"buss",article:"en",noun:"buss",definite:"bussen",plural:"bussar",meaning:"bus",group:"Travel",example:"Jag väntar på en buss.",translation:"I’m waiting for a bus."},
+  {id:"rum",article:"ett",noun:"rum",definite:"rummet",plural:"rum",meaning:"room",group:"Travel",example:"Jag behöver ett rum.",translation:"I need a room."},
+  {id:"gata",article:"en",noun:"gata",definite:"gatan",plural:"gator",meaning:"street",group:"Travel",example:"Det är en liten gata.",translation:"It’s a small street."},
+  {id:"äpple",article:"ett",noun:"äpple",definite:"äpplet",plural:"äpplen",meaning:"apple",group:"Everyday",example:"Jag tar ett äpple.",translation:"I’ll take an apple."},
+  {id:"påse",article:"en",noun:"påse",definite:"påsen",plural:"påsar",meaning:"bag",group:"Everyday",example:"Kan jag få en påse?",translation:"Can I have a bag?"},
+  {id:"kort",article:"ett",noun:"kort",definite:"kortet",plural:"kort",meaning:"card",group:"Everyday",example:"Har du ett kort?",translation:"Do you have a card?"},
+  {id:"affär",article:"en",noun:"affär",definite:"affären",plural:"affärer",meaning:"shop",group:"Everyday",example:"Finns det en affär här?",translation:"Is there a shop here?"},
 ] as const;
 
 export const swedishSounds = [
-  {id:"i-y",focus:"i / y",left:"sil",right:"syl",prompt:"Which word means awl?",answer:"syl",tip:"For y, keep the tongue forward like i while rounding the lips."},
-  {id:"u-o",focus:"u / o",left:"ful",right:"folk",prompt:"Which word means ugly?",answer:"ful",tip:"Swedish u is a tight rounded sound; it is not the English oo."},
-  {id:"a-a",focus:"a / å",left:"tak",right:"tåk",prompt:"Which real word means roof?",answer:"tak",tip:"å is usually rounder and closer to the vowel in English ‘more’."},
-  {id:"a-e",focus:"ä / e",left:"här",right:"herre",prompt:"Which word means here?",answer:"här",tip:"ä is an open front vowel. Let the jaw drop a little more than for e."},
-  {id:"long-short",focus:"long / short vowel",left:"glas",right:"glass",prompt:"Which word means ice cream?",answer:"glass",tip:"A doubled consonant usually signals a shorter vowel before it."},
-  {id:"sj",focus:"sj sound",left:"sju",right:"tu",prompt:"Which word is seven?",answer:"sju",tip:"The sj sound varies by speaker. First learn to recognize it as one sound family."},
-  {id:"tj",focus:"tj sound",left:"kyrka",right:"gurka",prompt:"Which word means church?",answer:"kyrka",tip:"The soft k before y is light and hissy, with the tongue near the front."},
-  {id:"stress",focus:"word stress",left:"banan",right:"bananen",prompt:"Which form means the banana?",answer:"bananen",tip:"Listen for the stressed syllable and the smaller rise-fall that follows it."},
+  {id:"long-short",focus:"Long and short vowels",examples:[{word:"glas",meaning:"glass"},{word:"glass",meaning:"ice cream"}],tip:"Listen for the longer vowel in glas and the longer s in glass."},
+  {id:"i-y",focus:"i and y",examples:[{word:"sil",meaning:"strainer"},{word:"syl",meaning:"awl"}],tip:"The tongue stays forward in both words. Notice the rounded lips for y."},
+  {id:"u-o",focus:"u and o",examples:[{word:"mus",meaning:"mouse"},{word:"mos",meaning:"mash"}],tip:"Both vowels are rounded. Listen to the middle of each word."},
+  {id:"a-a",focus:"a and å",examples:[{word:"mal",meaning:"moth"},{word:"mål",meaning:"goal"}],tip:"Listen for the more rounded vowel in mål."},
+  {id:"a-e",focus:"ä and e",examples:[{word:"häl",meaning:"heel"},{word:"hel",meaning:"whole"}],tip:"Listen for the more open vowel in häl."},
+  {id:"sj",focus:"sj and sn",examples:[{word:"sjö",meaning:"lake"},{word:"snö",meaning:"snow"}],tip:"Listen to the start of each word. Snö has an audible n before the vowel."},
+  {id:"tj",focus:"tj and sj sounds",examples:[{word:"kär",meaning:"in love"},{word:"skär",meaning:"cuts"}],tip:"The first sound in kär is made farther forward in the mouth. The sound in skär can vary by speaker."},
+  {id:"stress",focus:"An extra syllable",examples:[{word:"banan",meaning:"banana"},{word:"bananen",meaning:"the banana"}],tip:"Both words stress the second syllable. Listen for the extra syllable at the end of bananen."},
 ] as const;
 
 export const swedishListeningLadders = [
@@ -61,28 +64,90 @@ export const swedishDictations = [
   {id:"dict-vader",text:"Det är vackert väder i dag.",meaning:"The weather is beautiful today."},
 ] as const;
 
+function missionTurn(input: {
+  line: string;
+  meaning: string;
+  goal: string;
+  answer: string;
+  answerMeaning: string;
+  alternatives: readonly [string, string];
+  feedback: string;
+  hint: string;
+}) {
+  return input;
+}
+
 export const swedishMissions = [
-  {id:"cafe",icon:"☕",title:"The fika order",setting:"A café in Stockholm",goal:"Order coffee, respond about milk, and choose takeaway.",steps:[
-    {line:"Hej! Vad får det lov att vara?",meaning:"Hello! What would you like?",choices:["En kaffe, tack.","Var ligger stationen?","Jag heter Nikki."],answer:0,reply:"Absolut. Vill du ha mjölk?"},
-    {line:"Vill du ha mjölk?",meaning:"Would you like milk?",choices:["Ja, lite mjölk, tack.","Klockan tio.","Nej, jag är stationen."],answer:0,reply:"Sitta här eller ta med?"},
-    {line:"Sitta här eller ta med?",meaning:"Stay here or take away?",choices:["Jag tar med.","Jag går vänster.","Jag betalar i morgon."],answer:0,reply:"Toppen. Det blir fyrtio kronor."},
-  ]},
-  {id:"station",icon:"🚉",title:"Find the station",setting:"A street near the center",goal:"Ask for the station and confirm the direction.",steps:[
-    {line:"Hej! Behöver du hjälp?",meaning:"Hi! Do you need help?",choices:["Ja, var ligger stationen?","Ett bord för två.","En påse, tack."],answer:0,reply:"Gå rakt fram och sväng vänster."},
-    {line:"Gå rakt fram och sväng vänster.",meaning:"Go straight and turn left.",choices:["Är det långt?","Vad kostar bullen?","När öppnar frukosten?"],answer:0,reply:"Nej, ungefär fem minuter."},
-    {line:"Nej, ungefär fem minuter.",meaning:"No, about five minutes.",choices:["Tack för hjälpen!","Jag tar en kaffe.","Jag förstår mjölk."],answer:0,reply:"Varsågod!"},
-  ]},
-  {id:"shop",icon:"🛍",title:"Pay at the shop",setting:"A neighborhood bakery",goal:"Ask a price, choose a quantity, and pay by card.",steps:[
-    {line:"Kan jag hjälpa dig?",meaning:"Can I help you?",choices:["Vad kostar den här bullen?","Var är bussen?","När är söndag?"],answer:0,reply:"Den kostar trettio kronor."},
-    {line:"Den kostar trettio kronor.",meaning:"It costs thirty kronor.",choices:["Jag tar två, tack.","Jag heter två.","Jag svänger två."],answer:0,reply:"Det blir sextio kronor."},
-    {line:"Det blir sextio kronor.",meaning:"That comes to sixty kronor.",choices:["Kan jag betala med kort?","Kan jag säga stationen?","Kan jag öppna mjölk?"],answer:0,reply:"Ja, det går bra."},
-  ]},
-  {id:"repair",icon:"↻",title:"Ask for help",setting:"A hotel corridor",goal:"Repair the conversation when a number is unclear.",steps:[
-    {line:"Du ska gå till rum femton.",meaning:"You should go to room fifteen.",choices:["Förlåt, jag förstår inte.","Jag tar rum kaffe.","Det kostar vänster."],answer:0,reply:"Inga problem."},
-    {line:"Inga problem.",meaning:"No problem.",choices:["Kan du säga det igen?","Vill du ha mjölk?","När stänger bussen?"],answer:0,reply:"Rum femton. Ett, fem."},
-    {line:"Rum femton. Ett, fem.",meaning:"Room fifteen. One, five.",choices:["Femton?","Femtio?","Fem?"],answer:0,reply:"Ja, precis. På andra våningen."},
-  ]},
+  { id: "cafe", unit: "cafe", icon: "☕", title: "The fika order", setting: "A café in Stockholm",
+    goal: "Order coffee, respond about milk, and choose takeaway.",
+    steps: [
+      missionTurn({ line:"Hej! Vad får det lov att vara?", meaning:"Hello! What would you like?", goal:"Order one coffee.",
+        answer:"En kaffe, tack.", answerMeaning:"A coffee, please.", alternatives:["Ett glas vatten, tack.","En bulle, tack."],
+        feedback:"Your coffee order is in. The server asks about milk.", hint:"Kaffe is the drink you want. Add tack to make it polite." }),
+      missionTurn({ line:"Vill du ha mjölk?", meaning:"Would you like milk?", goal:"Ask for a little milk.",
+        answer:"Ja, lite mjölk, tack.", answerMeaning:"Yes, a little milk, please.", alternatives:["Nej, tack.","Ja, lite socker, tack."],
+        feedback:"The server will add a little milk.", hint:"Start with ja to accept. Mjölk is milk and socker is sugar." }),
+      missionTurn({ line:"Vill du sitta här eller ta med?", meaning:"Would you like to sit here or take it away?", goal:"Take your coffee with you.",
+        answer:"Jag tar med.", answerMeaning:"I’ll take it away.", alternatives:["Jag sitter här.","Kan jag få en meny?"],
+        feedback:"Your coffee will be ready to take away.", hint:"Ta med means to take something with you." }),
+    ],
+    variation: missionTurn({ line:"Vill du ha mjölk?", meaning:"Would you like milk?", goal:"This time you want your coffee without milk.",
+      answer:"Nej, tack.", answerMeaning:"No, thank you.", alternatives:["Ja, lite mjölk, tack.","Ja, med havremjölk."],
+      feedback:"Your coffee will come without milk.", hint:"Use nej to turn the offer down politely." }),
+  },
+  { id: "station", unit: "directions", icon: "🚉", title: "Find the station", setting: "A street near the centre",
+    goal: "Ask for the station and confirm the direction.",
+    steps: [
+      missionTurn({ line:"Hej! Behöver du hjälp?", meaning:"Hi! Do you need help?", goal:"Find the train station.",
+        answer:"Ja, var ligger stationen?", answerMeaning:"Yes, where is the station?", alternatives:["Ja, var är hållplatsen?","Ja, var är kaféet?"],
+        feedback:"They point you toward the station.", hint:"Stationen is the station. Hållplatsen is the stop." }),
+      missionTurn({ line:"Gå rakt fram och sväng vänster.", meaning:"Go straight and turn left.", goal:"Confirm the turn.",
+        answer:"Till vänster?", answerMeaning:"To the left?", alternatives:["Till höger?","Ska jag gå tillbaka?"],
+        feedback:"They confirm the left turn.", hint:"Vänster is left. Höger is right." }),
+      missionTurn({ line:"Det tar ungefär fem minuter.", meaning:"It takes about five minutes.", goal:"Thank the person for their help.",
+        answer:"Tack för hjälpen!", answerMeaning:"Thanks for the help!", alternatives:["Kan du säga det igen?","Är det långt?"],
+        feedback:"You have the directions and thanked the person.", hint:"Tack is the word you need when you’re ready to thank someone." }),
+    ],
+    variation: missionTurn({ line:"Gå rakt fram och sväng höger.", meaning:"Go straight and turn right.", goal:"Confirm the new turn.",
+      answer:"Till höger?", answerMeaning:"To the right?", alternatives:["Till vänster?","Ska jag gå tillbaka?"],
+      feedback:"This time the turn is to the right.", hint:"Listen for höger at the end of the line." }),
+  },
+  { id: "shop", unit: "shopping", icon: "🛍", title: "Pay at the shop", setting: "A neighbourhood bakery",
+    goal: "Ask the price of a bun, choose a quantity, and pay by card.",
+    steps: [
+      missionTurn({ line:"Kan jag hjälpa dig?", meaning:"Can I help you?", goal:"Ask how much the bun costs.",
+        answer:"Vad kostar den här bullen?", answerMeaning:"How much is this bun?", alternatives:["Vad kostar kaffet?","Kan jag få en påse?"],
+        feedback:"The shopkeeper gives you the price.", hint:"Vad kostar asks the price. Bullen is the bun." }),
+      missionTurn({ line:"Den kostar trettio kronor.", meaning:"It costs thirty kronor.", goal:"Tell the shopkeeper you want two.",
+        answer:"Jag tar två, tack.", answerMeaning:"I’ll take two, please.", alternatives:["Jag tar en, tack.","Jag tar tre, tack."],
+        feedback:"Two buns will cost sixty kronor.", hint:"Två is two. En is one and tre is three." }),
+      missionTurn({ line:"Det blir sextio kronor.", meaning:"That comes to sixty kronor.", goal:"Ask to pay by card.",
+        answer:"Kan jag betala med kort?", answerMeaning:"Can I pay by card?", alternatives:["Kan jag betala kontant?","Kan jag få en påse?"],
+        feedback:"The shopkeeper accepts your card.", hint:"Med kort means by card. Kontant means in cash." }),
+    ],
+    variation: missionTurn({ line:"Den kostar trettio kronor.", meaning:"It costs thirty kronor.", goal:"This time you want only one bun.",
+      answer:"Jag tar en, tack.", answerMeaning:"I’ll take one, please.", alternatives:["Jag tar två, tack.","Jag tar tre, tack."],
+      feedback:"One bun costs thirty kronor.", hint:"Use en here to order one of the buns." }),
+  },
+  { id: "repair", unit: "repeat", icon: "↻", title: "Ask for help", setting: "A hotel corridor",
+    goal: "Keep the conversation going when a room number is unclear.",
+    steps: [
+      missionTurn({ line:"Du ska gå till rum femton.", meaning:"You should go to room fifteen.", goal:"Apologize and say you didn’t understand.",
+        answer:"Förlåt, jag förstår inte.", answerMeaning:"Sorry, I don’t understand.", alternatives:["Ja, jag förstår.","Tack för hjälpen!"],
+        feedback:"They give you another chance to listen.", hint:"Start with förlåt, then use inte to say you didn’t understand." }),
+      missionTurn({ line:"Inga problem.", meaning:"No problem.", goal:"Ask them to repeat the number.",
+        answer:"Kan du säga det igen?", answerMeaning:"Can you say that again?", alternatives:["Var ligger stationen?","När öppnar ni?"],
+        feedback:"They repeat the room number and say each digit.", hint:"Listen for igen in the phrase that asks for another try." }),
+      missionTurn({ line:"Rum femton. Ett, fem.", meaning:"Room fifteen. One, five.", goal:"Confirm the number you heard.",
+        answer:"Femton?", answerMeaning:"Fifteen?", alternatives:["Femtio?","Fem?"],
+        feedback:"You’ve confirmed room fifteen.", hint:"Ett, fem means one, five. Femton is fifteen, and femtio is fifty." }),
+    ],
+    variation: missionTurn({ line:"Rum femtio. Fem, noll.", meaning:"Room fifty. Five, zero.", goal:"Confirm the new room number.",
+      answer:"Femtio?", answerMeaning:"Fifty?", alternatives:["Femton?","Fem?"],
+      feedback:"This time the room is fifty.", hint:"Fem, noll means five, zero. Listen for femtio." }),
+  },
 ] as const;
+export type SwedishMissionId = typeof swedishMissions[number]["id"];
 
 export const swedishDailyMinutes = [
   {id:"minute-hej",text:"Hej! Jag heter Nikki. Vad heter du?",meaning:"Hi! My name is Nikki. What is your name?",prompt:"Say it once, then replace Nikki with another name."},

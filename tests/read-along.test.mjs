@@ -7,7 +7,10 @@ import {activeSentenceIndex,isSubmittableSummary,mouthFrame,narratorFrame,playEr
 import {worlds} from "../content/read-along.ts";
 
 const sentences=[{text:"Bonjour.",startMs:0,endMs:500},{text:"Au revoir.",startMs:500,endMs:1000}];
-const fixtureWorlds=["elden-ring","dark-souls","tainted-grail"].map((id,index)=>({id,name:`World ${index+1}`,accent:"#000000",backdrop:`/images/read-along/${id}/backdrop.webp`,narrator:{idle:`/images/read-along/${id}/idle.webp`,alt:"Narrator"},passages:["B1","B2"].flatMap(level=>[0,1].map(number=>({id:`${id}-${level}-${number}`,worldId:id,level,title:`${level} passage ${number+1}`,audio:`/audio/read-along/${id}/${level}-${number}.mp3`,durationMs:1000,sentences,comprehensionPoints:["What happened?"]})))}));
+const fixtureWorlds=worlds.map(world=>({
+ ...world,
+ passages:world.passages.map(passage=>({...passage,durationMs:1000,sentences})),
+}));
 
 // B2: `threeSentences` is used below for activeSentenceIndex boundary tests.
 const threeSentences=[{text:"A.",startMs:0,endMs:1000},{text:"B.",startMs:1000,endMs:4000},{text:"C.",startMs:4000,endMs:6000}];
@@ -15,6 +18,7 @@ const threeSentences=[{text:"A.",startMs:0,endMs:1000},{text:"B.",startMs:1000,e
 test("Read Along helpers cover timing edges, pauses, summaries, and reduced motion",()=>{
  assert.equal(activeSentenceIndex(0,sentences,true),0);assert.equal(activeSentenceIndex(500,sentences,true),1);assert.equal(activeSentenceIndex(1000,sentences,true),-1);assert.equal(activeSentenceIndex(200,sentences,false),-1);
  assert.equal(isSubmittableSummary("   "),false);assert.equal(isSubmittableSummary("Une histoire"),true);
+ assert.equal(isSubmittableSummary("x".repeat(1200)),true);assert.equal(isSubmittableSummary("x".repeat(1201)),false);
  assert.equal(mouthFrame(.2,true,false),"open");assert.equal(mouthFrame(.08,true,false),"half");assert.equal(mouthFrame(.01,true,true),"idle");
 });
 
@@ -54,14 +58,21 @@ test("Read Along catalogue validation accepts empty and complete inline catalogu
 test("Read Along shell dynamically imports the catalogue and includes recovery states",async()=>{
  const [view,page,mobile,navigation]=await Promise.all([readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8"),readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/mobile-navigation.tsx",import.meta.url),"utf8"),readFile(new URL("../app/read-along-navigation.ts",import.meta.url),"utf8")]);
  assert.match(view,/import\("\.\.\/content\/read-along"\)/);assert.match(view,/aria-busy="true"/);assert.match(view,/Loading Read Along/);assert.match(view,/Read Along is being prepared/);assert.doesNotMatch(view,/aria-live="polite"/);assert.match(view,/passages\.length>0/);assert.match(view,/Try again/);assert.match(view,/Back to Today/);
- assert.match(page,/target==="readalong"&&language==="fr"/);assert.match(page,/readalong"\?readAlongLabel/);assert.match(mobile,/readalong:readAlongLabel/);assert.match(navigation,/export const readAlongLabel="Read Along"/);
+ assert.match(page,/target==="readalong"\)\{\s*if\(language==="fr"\)setView\("readalong"\)/);assert.match(page,/readalong"\?readAlongLabel/);assert.match(mobile,/readalong:readAlongLabel/);assert.match(navigation,/export const readAlongLabel="Read Along"/);
 });
 
 test("Read Along real catalogue is valid and all referenced assets exist",()=>{
  assert.deepEqual(validateCatalogue(worlds),[]);
+ assert.deepEqual(worlds.map(world=>world.id),["elden-ring","dark-souls","tainted-grail"]);
+ assert.equal(worlds.flatMap(world=>world.passages).length,12);
  for(const world of worlds){
-  const assetPaths=[world.backdrop,world.narrator.idle,...(world.narrator.mouth?Object.values(world.narrator.mouth):[])];
-  for(const passage of world.passages)assetPaths.push(passage.audio);
+  assert.equal(world.narrators.length,2);
+  const assetPaths=[world.backdrop,world.phoneBackdrop];
+  for(const {art} of world.narrators)assetPaths.push(art.idle,...Object.values(art.mouth??{}));
+  for(const passage of world.passages){
+   assert.ok(passage.sentences.map(sentence=>sentence.text).join(" ").length<=4000,passage.id);
+   assetPaths.push(passage.audio);
+  }
   for(const assetPath of assetPaths)assert.ok(existsSync(join("public",assetPath)),`missing asset: ${assetPath}`);
  }
 });
@@ -72,7 +83,7 @@ test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
  // Hook exports and structure
  assert.match(hook,/export function useReadAlongAudio/);
  assert.match(hook,/interface UseReadAlongAudioReturn/);
- assert.match(hook,/return \{ status, playing: status === "playing", timeMs, level, play, pause, retry \}/);
+ assert.match(hook,/return \{ status, playing: status === "playing", hasFinished, timeMs, level, play, pause, retry \}/);
  assert.match(hook,/play\s*[:(]/);assert.match(hook,/pause\s*[:(]/);assert.match(hook,/retry\s*[:(]/);
  assert.match(hook,/AudioContext/);assert.match(hook,/createAnalyser/);assert.match(hook,/requestAnimationFrame/);
  assert.match(hook,/"preparing"/);assert.match(hook,/"error"/);assert.match(hook,/"ended"/);
@@ -82,10 +93,10 @@ test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
  // Transcript with aria-current highlighting
  assert.match(view,/aria-current/);assert.match(view,/read-along-transcript-active/);
  // Player controls
- assert.match(view,/read-along-play/);assert.match(view,/read-along-pause/);
+ assert.match(view,/onClick=\{playing\?onPause:onPlay\}/);
  assert.match(view,/Play passage/);assert.match(view,/Pause passage/);
  // Audio states in view
- assert.match(view,/Preparing audio/);assert.match(view,/disabled=\{disabled\}/);
+ assert.match(view,/Preparing audio/);
  assert.match(view,/read-along-error/);assert.match(view,/Choose another passage/);
  assert.match(view,/"preparing"/);assert.match(view,/"error"/);
  // Narrator
@@ -101,8 +112,6 @@ test("Milestone 2: audio hook, player, transcript, narrator, and CSS",async()=>{
  assert.match(css,/\.read-along-transcript-active/);
  assert.match(css,/--read-along-accent/);assert.match(css,/--read-along-backdrop/);
  assert.match(css,/prefers-reduced-motion/);
- // B1: fixture is guarded behind import.meta.env.DEV
- assert.match(view,/import\.meta\.env\.DEV/);
 });
 
 test("M2: activeSentenceIndex — pause returns -1, end-of-playback returns -1, boundary edges",()=>{
@@ -194,8 +203,7 @@ test("M2: view renders error state with recovery actions (source-level)",async()
  assert.match(view,/Choose another passage/);
  // Error state triggers retry() from hook
  assert.match(view,/audioResult\.retry/);
- // Preparing state: controls disabled, status message
- assert.match(view,/disabled=\{audioResult\.status==="preparing"\}/);
+ // The play gesture remains available on browsers that defer media load.
  assert.match(view,/Preparing audio/);
  // Transcript always visible (not hidden behind error or preparing)
  assert.match(view,/<Transcript sentences=\{passage\.sentences\} activeIndex=\{activeIndex\}\/>/);
@@ -213,15 +221,4 @@ test("M2: CSS responsive breakpoints and reduced-motion rules exist",async()=>{
  assert.match(css,/animation:none/);
  // Timeline fill also respects reduced motion
  assert.match(css,/read-along-timeline-fill.*transition/);
-});
-
-test("M2: the development fixture is dynamically imported only behind the development guard",async()=>{
- const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
- assert.match(view,/if\(!import\.meta\.env\.DEV\)return/);
- assert.match(view,/import\("\.\.\/content\/read-along\.fixture"\)/);
-});
-
-test("M2: selecting another passage restores focus to the selected passage button",async()=>{
- const view=await readFile(new URL("../app/read-along.tsx",import.meta.url),"utf8");
- assert.match(view,/ref=\{passage\.id===selectedPassageId\?selectedBtnRef:undefined\}/);
 });

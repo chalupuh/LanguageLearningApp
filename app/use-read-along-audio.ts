@@ -13,6 +13,7 @@ interface UseReadAlongAudioOptions {
 interface UseReadAlongAudioReturn {
   status: AudioStatus;
   playing: boolean;
+  hasFinished: boolean;
   timeMs: number;
   level: number;
   play: () => void;
@@ -22,6 +23,7 @@ interface UseReadAlongAudioReturn {
 
 export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOptions): UseReadAlongAudioReturn {
   const [status, setStatus] = useState<AudioStatus>("preparing");
+  const [hasFinished, setHasFinished] = useState(false);
   const [timeMs, setTimeMs] = useState(0);
   const [level, setLevel] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -66,6 +68,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
       setTimeMs(durationMs);
       setLevel(0);
       setStatus("ended");
+      setHasFinished(true);
     };
     const onError = () => {
       stopAnimation();
@@ -75,7 +78,7 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
     };
     tickRef.current = () => {
       if (audio.paused) return;
-      setTimeMs(Math.floor(audio.currentTime * 1000));
+      setTimeMs(Math.min(durationMs, Math.floor(audio.currentTime * 1000)));
       const analyser = analyserRef.current;
       if (analyser) {
         const samples = samplesRef.current ?? new Float32Array(
@@ -143,8 +146,10 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
         void context?.close();
         // Playback remains available when Web Audio is unavailable.
       }
-    } else if (contextRef.current.state === "suspended") {
-      void contextRef.current.resume();
+    }
+    const context = contextRef.current;
+    if (context?.state === "suspended" || context?.state === "interrupted") {
+      void context.resume().catch(() => {});
     }
 
     void audio.play().then(() => {
@@ -174,5 +179,5 @@ export function useReadAlongAudio({ audioSrc, durationMs }: UseReadAlongAudioOpt
     audio.load();
   }, [stopAnimation]);
 
-  return { status, playing: status === "playing", timeMs, level, play, pause, retry };
+  return { status, playing: status === "playing", hasFinished, timeMs, level, play, pause, retry };
 }
