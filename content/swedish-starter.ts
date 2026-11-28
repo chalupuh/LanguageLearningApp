@@ -15,7 +15,8 @@ export const swedishStarterClips = {
 export const swedishStarterTitle = "Say hello and give your name";
 export const swedishStarterConversation = "sv-hej";
 
-type Clip = { text: string; meaning: string; audio: string };
+export type SwedishStarterClip = { text: string; meaning: string; audio?: string };
+type Clip = SwedishStarterClip;
 type ListeningCheck = {
   title: string;
   instruction: string;
@@ -33,11 +34,13 @@ export type SwedishStarterLesson = {
   description: string;
   intro: string;
   models: readonly { clip: Clip; label: string }[];
+  modelGroupSize?: number;
   meaning: ListeningCheck;
   reply: {
     situation: string;
     cue: Clip;
     label: string;
+    hideCue?: boolean;
     choices: readonly [{ text: string; meaning: string }, { text: string; meaning: string }];
     correct: 0 | 1;
     model: Clip;

@@ -109,3 +109,43 @@
   .sound-examples { grid-template-columns: 1fr; }
   .sound-question { padding: 12px; }
 }
+.swedish-practice-actions, .mission-grid footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swedish-lab .swedish-practice-actions button,
+.swedish-lab :is(.sentence-target, .word-bank, .mission-choices) button,
+.swedish-lab .noun-controls button {
+  min-height: 44px;
+}
+
+.swedish-lab .word-bank button[aria-disabled="true"] { opacity: .35; cursor: default; }
+
+.noun-example, .mission-model {
+  padding: 12px 16px;
+  margin: 12px 0;
+  border: 1px solid #c9d8ce;
+  border-radius: 12px;
+  background: #eff6f0;
+  color: #294437;
+}
+
+.noun-example p, .mission-model p { margin: 4px 0 8px; }
+.noun-example p[lang="sv"], .mission-model p[lang="sv"] { font-weight: 750; }
+.mission-stage .mission-choices { margin: 12px 0; }
+.mission-stage .mission-choices button[aria-pressed="true"] { outline: 2px solid #486651; outline-offset: -3px; }
+.mission-stage .mission-reply { margin: 10px 0; }
+.mission-stage .mission-reply p { margin: 0; }
+.swedish-letter-examples {
+  max-width: 780px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  border: 1px solid #c9d8ce;
+  border-radius: 12px;
+  color: #294437;
+  background: #eff6f0;
+}
+.swedish-letter-examples summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+.swedish-letter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }

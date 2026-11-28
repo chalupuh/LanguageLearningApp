@@ -49,6 +49,24 @@
 .swedish-starter p, .swedish-starter-card p { color: inherit; line-height: 1.5; }
 .swedish-starter-card p:last-child { margin-bottom: 0; }
 
+.swedish-course { margin: 24px 0 32px; }
+.swedish-course > h2 { margin: 0 0 14px; }
+.swedish-course-grid, .swedish-milestone-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.swedish-course-grid .swedish-starter-card {
+  align-items: flex-start;
+  flex-direction: column;
+  margin: 0;
+  padding: 16px;
+}
+.swedish-course-grid .swedish-starter-card h2 { font-size: 1.25rem; }
+.swedish-course-grid .swedish-starter-card button { margin-top: auto; }
+.swedish-milestone-list > div { padding: 12px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.swedish-milestone-list h3 { margin: 0; }
+
 .swedish-starter button, .swedish-starter-primary {
   min-height: 44px;
   max-width: 100%;

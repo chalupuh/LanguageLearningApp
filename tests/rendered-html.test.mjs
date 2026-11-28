@@ -115,12 +115,13 @@ test("Paris progress uses bounded practice milestones, not a B2 proficiency scor
     assert.ok(html.includes(`--tower-fill:${percent}%`));
     assert.ok(html.includes(`<strong>${percent}%</strong><span>of your ${name} practice milestone`));
     assert.ok(html.includes(`Only ${name} practice fills your ${motif}.`));
-    assert.match(html,/<strong>2,500 <small>XP<\/small>/);
+    assert.match(html,language==="sv"?/<strong>600 <small>XP<\/small>/:/<strong>2,500 <small>XP<\/small>/);
     assert.match(html,language==="sv"?/class="swedish-fish"/:language==="es"?/class="spanish-bubble"/:/class="eiffel-tower"/);
     if(language!=="fr")assert.doesNotMatch(html,/class="eiffel-tower"/);
     if(language!=="sv")assert.doesNotMatch(html,/class="swedish-fish"/);
     if(language!=="es")assert.doesNotMatch(html,/class="spanish-bubble"/);
-    assert.match(html,/Spanish <b>900 XP/);
+    if(language==="sv")assert.doesNotMatch(html,/Spanish <b>900 XP/);
+    else assert.match(html,/Spanish <b>900 XP/);
     if(language==="es"){assert.match(html,/Your Spanish journey/);assert.match(html,/Poco a poco/);assert.match(html,/>Hola</);}
   }
   const nonFrenchOnly = renderProgress({xp:5000, frenchXp:0, swedishXp:3000, spanishXp:2000});
@@ -130,7 +131,7 @@ test("Paris progress uses bounded practice milestones, not a B2 proficiency scor
   const frenchOnly = renderProgress({language:"sv", xp:5000, frenchXp:5000, swedishXp:0, spanishXp:0});
   assert.match(frenchOnly,/aria-valuenow="0"/);
   assert.match(frenchOnly,/class="swedish-fish"[^>]*--tower-fill:0%/);
-  assert.match(frenchOnly,/<strong>5,000 <small>XP<\/small>/);
+  assert.match(frenchOnly,/<strong>0 <small>XP<\/small>/);
   assert.match(source, /🥐.*☕.*🧸/);
   assert.match(await readFile(new URL("app/progress-journey.css", root), "utf8"), /prefers-reduced-motion/);
 });

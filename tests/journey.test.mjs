@@ -138,6 +138,14 @@ test("language progress is isolated, appearance shared, and announcement XP is i
   assert.equal((await progress.PUT(req("progress?language=sv","PUT",{completed:["sv-hej"],holidayTheme:"winter"}))).status,200);
   const fr=await(await progress.GET(req("progress"))).json(),sv=await(await progress.GET(req("progress?language=sv"))).json();
   assert.deepEqual(fr.state.completed,["cafe"]);assert.deepEqual(sv.state.completed,["sv-hej"]);assert.equal(fr.state.holidayTheme,"winter");
+  const SwedishCourse = req("progress?language=sv","PUT",{completed:["sv-hej"],swedishLab:{course:{numbers:{steps:["greeting"]}}}});SwedishCourse.headers.set("If-Match",String(sv.syncedAt));
+  const SwedishSaved=await progress.PUT(SwedishCourse);assert.equal(SwedishSaved.status,200);
+  const SwedishOldClient=req("progress?language=sv","PUT",{completed:["sv-hej"],swedishLab:{completedActivityIds:["dict-hej"]}});
+  SwedishOldClient.headers.set("If-Match",String((await SwedishSaved.json()).syncedAt));
+  assert.equal((await progress.PUT(SwedishOldClient)).status,200);
+  const SwedishUpdated=await(await progress.GET(req("progress?language=sv"))).json();
+  assert.deepEqual(SwedishUpdated.state.swedishLab.course.numbers.steps,["greeting"]);
+  assert.deepEqual(SwedishUpdated.state.swedishLab.completedActivityIds,["dict-hej"]);
   assert.equal((await ann.GET(new Request("https://example.com/api/announcements"))).status,401);
   const catalog=await(await ann.GET(req("announcements"))).json();assert.equal(catalog.items.length,20);assert.ok(catalog.items.every(a=>a.questions.every(q=>!("answer"in q))));
   assert.equal((await(await ann.GET(req("announcements?language=sv"))).json()).items.length,3);
@@ -331,6 +339,7 @@ async function moduleUrl(path){
   "../../../db/schema":"db/schema.ts",
  };
  for(const [specifier,target]of Object.entries(replacements))if(source.includes('"'+specifier+'"'))source=source.replaceAll('"'+specifier+'"',JSON.stringify(await moduleUrl(target)));
+ source=source.replaceAll('"../../../lib/swedish-lab"',JSON.stringify(new URL("lib/swedish-lab.ts",root).href));
  source=source.replaceAll('"../../db"',JSON.stringify(dataUrl("export const getDb=()=>globalThis.__journeyTestDb")));
  source=source.replaceAll('"../../../db"',JSON.stringify(dataUrl("export const getDb=()=>globalThis.__journeyTestDb")));
  source=source.replaceAll('"cloudflare:workers"',JSON.stringify(dataUrl("export const env=globalThis.__recordingEnv")));

@@ -9,19 +9,42 @@ export type SwedishStarterProgress = {
 };
 
 export const emptySwedishStarter: SwedishStarterProgress = { steps: [] };
+export const swedishAddedUnits = ["numbers", "cafe", "directions", "shopping", "plans"] as const;
+export type SwedishAddedUnit = typeof swedishAddedUnits[number];
+export const swedishCourseUnits = ["greeting", "repeat", ...swedishAddedUnits] as const;
+export type SwedishCourseUnit = typeof swedishCourseUnits[number];
 const starterRoutes = {
-  "swedish-start": "start",
-  "swedish-review": "review",
-  "swedish-repeat": "repeat",
-  "swedish-repeat-review": "repeat-review",
-} as const;
+  "swedish-start": { fragment: "start", unit: "greeting", review: false },
+  "swedish-review": { fragment: "review", unit: "greeting", review: true },
+  "swedish-repeat": { fragment: "repeat", unit: "repeat", review: false },
+  "swedish-repeat-review": { fragment: "repeat-review", unit: "repeat", review: true },
+  "swedish-numbers": { fragment: "numbers", unit: "numbers", review: false },
+  "swedish-numbers-review": { fragment: "numbers-review", unit: "numbers", review: true },
+  "swedish-cafe": { fragment: "cafe", unit: "cafe", review: false },
+  "swedish-cafe-review": { fragment: "cafe-review", unit: "cafe", review: true },
+  "swedish-directions": { fragment: "directions", unit: "directions", review: false },
+  "swedish-directions-review": { fragment: "directions-review", unit: "directions", review: true },
+  "swedish-shopping": { fragment: "shopping", unit: "shopping", review: false },
+  "swedish-shopping-review": { fragment: "shopping-review", unit: "shopping", review: true },
+  "swedish-plans": { fragment: "plans", unit: "plans", review: false },
+  "swedish-plans-review": { fragment: "plans-review", unit: "plans", review: true },
+} as const satisfies Record<string, { fragment: string; unit: SwedishCourseUnit; review: boolean }>;
 export type SwedishStarterDestination = keyof typeof starterRoutes;
 export type SwedishStarterAction = { label: string; destination: SwedishStarterDestination };
 
-export const swedishStarterHash = (destination: SwedishStarterDestination) => `#swedish/${starterRoutes[destination]}`;
+export function isSwedishStarterDestination(value: string): value is SwedishStarterDestination {
+  return Object.hasOwn(starterRoutes, value);
+}
+
+export const swedishStarterRoute = (destination: SwedishStarterDestination) => starterRoutes[destination];
+export const swedishStarterHash = (destination: SwedishStarterDestination) => `#swedish/${starterRoutes[destination].fragment}`;
+export function swedishCourseDestination(unit: SwedishCourseUnit, review = false): SwedishStarterDestination {
+  if (unit === "greeting") return review ? "swedish-review" : "swedish-start";
+  return review ? `swedish-${unit}-review` : `swedish-${unit}`;
+}
 
 export function readSwedishStarterDestination(fragment: string | undefined) {
-  return (Object.keys(starterRoutes) as SwedishStarterDestination[]).find(destination => starterRoutes[destination] === fragment);
+  return (Object.keys(starterRoutes) as SwedishStarterDestination[]).find(destination => starterRoutes[destination].fragment === fragment);
 }
 
 export function readSwedishStarter(value: unknown): SwedishStarterProgress {
@@ -82,14 +105,29 @@ export function swedishRepeatAction(progress: SwedishStarterProgress, now = Date
   };
 }
 
-export function swedishTodayStarterAction(greeting: SwedishStarterProgress, repeat: SwedishStarterProgress, experienced: boolean, now = Date.now()) {
-  const greetingFinished = nextSwedishStarterStep(greeting) === "finished";
-  const repeatFinished = nextSwedishStarterStep(repeat) === "finished";
-  if (repeat.steps.length && !repeatFinished) return swedishRepeatAction(repeat, now);
-  if (!greetingFinished && (greeting.steps.length || (!experienced && !repeatFinished))) {
-    return swedishStarterAction(greeting, experienced, now);
-  }
-  if (swedishStarterReviewDue(repeat, now)) return swedishRepeatAction(repeat, now);
-  if (swedishStarterReviewDue(greeting, now)) return swedishStarterAction(greeting, experienced, now);
-  if (greetingFinished && !repeatFinished) return swedishRepeatAction(repeat, now);
+export function swedishCourseAction(unit: SwedishCourseUnit, progress: SwedishStarterProgress, experienced: boolean, now = Date.now()): SwedishStarterAction {
+  if (unit === "greeting") return swedishStarterAction(progress, experienced, now);
+  if (unit === "repeat") return swedishRepeatAction(progress, now);
+  const number = swedishCourseUnits.indexOf(unit) + 1;
+  const due = swedishStarterReviewDue(progress, now);
+  const finished = nextSwedishStarterStep(progress) === "finished";
+  const label = due ? `Review lesson ${number}` : finished ? `Practise lesson ${number} again`
+    : progress.steps.length ? `Continue lesson ${number}` : `Start lesson ${number} · 3 min`;
+  return { label, destination: swedishCourseDestination(unit, due) };
+}
+
+export function swedishCourseTodayAction(progress: (unit: SwedishCourseUnit) => SwedishStarterProgress, experienced: boolean, now = Date.now()) {
+  const active = swedishCourseUnits.find(unit => progress(unit).steps.length > 0 && nextSwedishStarterStep(progress(unit)) !== "finished");
+  const due = swedishCourseUnits.filter(unit => swedishStarterReviewDue(progress(unit), now))
+    .sort((a, b) => Date.parse(progress(a).review!.due) - Date.parse(progress(b).review!.due))[0];
+  const inCourse = swedishCourseUnits.some(unit => progress(unit).steps.length > 0);
+  const next = (!experienced || inCourse) ? swedishCourseUnits.find(unit => nextSwedishStarterStep(progress(unit)) !== "finished") : undefined;
+  const unit = active ?? due ?? next;
+  return unit && swedishCourseAction(unit, progress(unit), experienced, now);
+}
+
+export function swedishCourseMilestone(progress: SwedishStarterProgress) {
+  if (nextSwedishStarterStep(progress) !== "finished") return progress.steps.length ? "In progress" : "Ready to start";
+  if (!progress.review || progress.review.successes < 2) return "Practised";
+  return progress.review.rating === "Good" ? "Recalled in review" : "Reviewed with support";
 }
