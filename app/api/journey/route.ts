@@ -3,6 +3,7 @@ import {frenchAccess} from "../../../lib/french-progression";
 import { authorizeLearningRequest as authorizeAppRequest } from "../learning-track";
 import { earnedXp, rewards, localDay } from "../../../lib/journey";
 import { passages } from "../../../content/passages";
+import { hasContextVocabulary } from "../../../content/french-context-vocabulary";
 import { checkpoints } from "../../../content/checkpoints";
 import { releases, unseenReleases } from "../../../content/releases";
 import {crosswordLevels,crosswordTopics,entriesForLevel,type CrosswordLevel,type CrosswordTopic} from "../../../content/french-crosswords";
@@ -84,8 +85,10 @@ export async function POST(request: Request) {
     const passage=passages.find(p=>"library:"+p.id===body.source&&(p.language||"fr")===auth.language)||(auth.language==="es"?spanishLesson(body.source):undefined);
     const studio=/^studio:[\w-]{11}:\d+:\d+$/.test(body.source);
     if (kind==="loop" || kind==="review") {
-      // Accept earlier clients/drafts during rollout; new sessions use rehearsed.
-      if ((!passage&&!studio) || typeof body.summary!=="string" || body.summary.trim().length<(auth.language==="sv"||passage?.level==="A1"?5:15) || body.summary.length>1200 || typeof body.retell!=="string" || body.retell.trim().length<(auth.language==="sv"||passage?.level==="A1"?5:15) || body.retell.length>10000 || body.decoded!==true || !(body.rehearsed===true || (body.rehearsed===undefined && body.shadowed===true))) return reply({error:"Complete your summary, Listen closer activity, rehearsal, and retell first."},400);
+      // The pilot is optional. Earlier clients can still send the shadowed flag.
+      const vocabularyPilot = passage && hasContextVocabulary(passage);
+      const finishedStepThree = vocabularyPilot || body.rehearsed===true || (body.rehearsed===undefined && body.shadowed===true);
+      if ((!passage&&!studio) || typeof body.summary!=="string" || body.summary.trim().length<(auth.language==="sv"||passage?.level==="A1"?5:15) || body.summary.length>1200 || typeof body.retell!=="string" || body.retell.trim().length<(auth.language==="sv"||passage?.level==="A1"?5:15) || body.retell.length>10000 || body.decoded!==true || !finishedStepThree) return reply({error:vocabularyPilot?"Complete your summary, Listen closer activity, and retell first.":"Complete your summary, Listen closer activity, rehearsal, and retell first."},400);
       const prior=c.events.find(e=>e.source===body.source&&(e.kind==="loop"||e.kind==="review"));
       const legacyDone=passage&&c.legacy.completed?.includes(passage.id);
       if (prior || legacyDone || kind==="review") {

@@ -62,6 +62,8 @@ test("smooth retell restores bounded drafts without awarding completion",async()
  assert.equal(restoreFluencyDraft(null).phase,0);assert.equal(restoreFluencyDraft({plan:"",phase:3,gap:"done"}).phase,0);assert.equal(restoreFluencyDraft({plan:"Three ideas",phase:3,gap:""}).phase,1);
  const draft=restoreFluencyDraft({plan:"First, then, finally",phase:2,gap:"Finding a bridge",quiet:true});let completed=0;const h=await harness("fluency-practice.tsx",{language:"fr",draft,onComplete:()=>completed++,recorder:()=>null});assert.match(h.text(),/Finding a bridge/);assert.match(h.text(),/First, then, finally/);assert.equal(completed,0);assert.ok(h.button("I tried again · easier this time"));
  assert.equal(restoreFluencyDraft({plan:"a".repeat(1000),gap:"b".repeat(500),phase:2}).plan.length,600);delete globalThis.__practiceHooks;
+ const quickPlan="à".repeat(1200);
+ assert.equal(restoreFluencyDraft({plan:quickPlan},1200).plan,quickPlan);
 });
 test("quick retell stays editable, makes connector review optional, and highlights without rewriting",async()=>{
  const draft={plan:"Une femme commande un café. La machine est cassée.",phase:0,gap:"",quiet:false,result:""};let completed=0;const h=await harness("fluency-practice.tsx",{language:"fr",quick:true,draft,onDraft:update=>Object.assign(draft,update(draft)),onComplete:()=>completed++,recorder:()=>null});

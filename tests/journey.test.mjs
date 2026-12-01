@@ -354,6 +354,7 @@ async function moduleUrl(path){
   "./service-passages.ts":"content/service-passages.ts", "./poetry-passages.ts":"content/poetry-passages.ts", "./swedish-passages.ts":"content/swedish-passages.ts", "./advanced-french-passages.ts":"content/advanced-french-passages.ts", "../learning-track":"app/api/learning-track.ts", "./app-auth":"app/api/app-auth.ts",
   "../app-auth":"app/api/app-auth.ts","../../../lib/journey":"lib/journey.ts","../../../lib/usage":"lib/usage.ts",
   "../../../content/passages":"content/passages.ts","../../../content/checkpoints":"content/checkpoints.ts",
+  "../../../content/french-context-vocabulary":"content/french-context-vocabulary.ts", "../lib/phrase-context.ts":"lib/phrase-context.ts",
   "../../../content/releases":"content/releases.ts",
   "../../../content/french-crosswords":"content/french-crosswords.ts", "../../../lib/crossword":"lib/crossword.ts",
   "../../../content/announcements":"content/announcements.ts", "../../../content/listening-challenges":"content/listening-challenges.ts", "../../../content/situations":"content/situations.ts", "./advanced-server-situations.ts":"content/advanced-server-situations.ts", "../../../lib/feedback-notes":"lib/feedback-notes.ts", "../../db/schema":"db/schema.ts",
@@ -414,6 +415,11 @@ test("journey API: real SQLite awards, privacy, migration, retries, reviews, and
   assert.equal((await post({...loop,rehearsed:false})).status,400,"explicit incomplete rehearsal cannot fall back to legacy completion");
   assert.equal((await post({...loop,shadowed:undefined,rehearsed:true})).status,200,"no microphone or shadowing required");
   assert.equal((await post({...loop,shadowed:undefined,rehearsed:false})).status,400);
+  const vocabularyLoop={...loop,source:"library:diner-rupture",shadowed:undefined,rehearsed:false};
+  assert.equal((await post({...vocabularyLoop,retell:""})).status,400);
+  assert.equal((await post({...vocabularyLoop,decoded:false})).status,400);
+  assert.equal((await post(vocabularyLoop)).awarded,40);
+  assert.equal((await post(vocabularyLoop)).awarded,0);
   const phrases=await Promise.all([post({kind:"phrase",source:"bonjour",rating:"Good"}),post({kind:"phrase",source:"merci",rating:"Again"})]);
   assert.equal(phrases.reduce((sum,r)=>sum+r.awarded,0),10);
   assert.equal((await post({kind:"phrase",source:"bonjour",rating:"Good"})).awarded,0);

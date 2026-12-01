@@ -51,3 +51,20 @@ export function pcmWave(parts:Uint8Array[],sampleRate=24000){
  tag(0,"RIFF");view.setUint32(4,36+length,true);tag(8,"WAVE");tag(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);tag(36,"data");view.setUint32(40,length,true);
  let offset=44;for(const part of parts){bytes.set(part,offset);offset+=part.length;}return bytes;
 }
+
+export function clipAlignedRecording(wave: ArrayBuffer, start: number, end: number) {
+ const data = new DataView(wave);
+ const sampleRate = 24000;
+ if (data.byteLength < 44 || data.getUint32(0) !== 0x52494646 || data.getUint32(8) !== 0x57415645 ||
+     data.getUint16(20, true) !== 1 || data.getUint16(22, true) !== 1 ||
+     data.getUint32(24, true) !== sampleRate || data.getUint16(34, true) !== 16 ||
+     data.getUint32(36) !== 0x64617461 || data.getUint32(40, true) !== data.byteLength - 44) {
+  throw Error("Invalid aligned WAV recording");
+ }
+ const from = 44 + 2 * Math.round(start * sampleRate);
+ const to = 44 + 2 * Math.round(end * sampleRate);
+ if (!Number.isFinite(from) || !Number.isFinite(to) || from < 44 || to <= from || to > data.byteLength) {
+  throw Error("Invalid recording excerpt");
+ }
+ return pcmWave([new Uint8Array(wave, from, to - from)], sampleRate);
+}

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {passages} from '../content/passages.ts';
 import {parisianVariant} from '../content/parisian-french.ts';
-import {speechTurns,recordingSignature,pcmWave} from '../lib/passage-speech.ts';
+import {speechTurns,recordingSignature,pcmWave,clipAlignedRecording} from '../lib/passage-speech.ts';
 import {validateRecordingAssembly} from '../lib/audio-recording-validation.ts';
 import {passagePlayback} from '../lib/passage-playback.ts';
 import {audioRecordings} from '../content/audio-recordings.ts';
 import {announcements} from '../content/announcements.ts';
 import {situations} from '../content/situations.ts';
+import {contextVocabulary} from '../content/french-context-vocabulary.ts';
 const croissant=passages.find(p=>p.id==='matin-croissants');
 
 test('every dialogue matches its transcript and keeps a distinct stable voice for each speaker',()=>{
@@ -43,6 +44,36 @@ test('matching recordings play without API requests; selected staff phrases reta
 test('PCM assembly retains all samples in one seekable WAV container',()=>{
  const a=Uint8Array.from([1,2,3,4]),b=Uint8Array.from([5,6]);const wave=pcmWave([a,b]);const view=new DataView(wave.buffer);
  assert.equal(new TextDecoder().decode(wave.slice(0,4)),'RIFF');assert.equal(view.getUint32(4,true),42);assert.equal(view.getUint32(40,true),6);assert.equal(view.getUint32(24,true),24000);assert.deepEqual(wave.slice(44),Uint8Array.from([1,2,3,4,5,6]));
+});
+test('the French vocabulary pilot reuses the original PCM and transcript context',async()=>{
+ const pilot=passages.filter(passage=>contextVocabulary(passage));
+ assert.equal(pilot.length,6);
+ assert.deepEqual(new Set(pilot.map(passage=>passage.level)),new Set(['B1','B1+','B2']));
+ assert.ok(pilot.some(passage=>passage.dialogue)&&pilot.some(passage=>!passage.dialogue));
+ for(const passage of pilot){
+  const recording=audioRecordings[passage.id];
+  const vocabulary=contextVocabulary(passage,recording);
+  assert.ok(vocabulary.audioFile,passage.id);
+  assert.equal(vocabulary.words.length,4);
+  const input=await readFile(new URL('../public'+vocabulary.audioFile,import.meta.url));
+  const wave=Uint8Array.from(input).buffer;
+  for(const word of vocabulary.words){
+   assert.ok(word.sentence.includes(word.phrase),word.phrase);
+   assert.ok(passage.text.includes(word.sentence),word.sentence);
+   assert.ok(word.meaning.length>10);
+   const originalTurn=recording.turns.find(turn=>turn.start<=word.start&&turn.end>=word.end&&turn.text.includes(word.sentence));
+   assert.ok(originalTurn,word.phrase);
+   const clip=clipAlignedRecording(wave,word.start,word.end);
+   assert.deepEqual(clip.slice(44),Uint8Array.from(input.subarray(44+2*Math.round(word.start*24000),44+2*Math.round(word.end*24000))));
+   assert.ok(clip.slice(44).some(value=>value!==0),word.phrase);
+  }
+  assert.equal(contextVocabulary({...passage,language:'sv'},recording),null);
+  assert.equal(contextVocabulary({...passage,language:'es'},recording),null);
+ }
+ assert.throws(()=>clipAlignedRecording(new ArrayBuffer(44),0,1),/Invalid aligned WAV/);
+ const example=pcmWave([new Uint8Array(16)]).buffer;
+ assert.throws(()=>clipAlignedRecording(example,-1,1),/Invalid recording excerpt/);
+ assert.throws(()=>clipAlignedRecording(example,0,1),/Invalid recording excerpt/);
 });
 test('all 123 catalog recordings contain every assigned turn in order, with valid audio samples and WAV lengths',async()=>{
  const catalog=[...passages.filter(p=>p.speechStyle!=='beginner'),...passages.flatMap(p=>{const v=parisianVariant(p);return v?[v]:[]}),...[...announcements,...situations].filter(p=>!p.audioFile&&!(p.language==="fr"&&["A1","A2"].includes(p.level))).map(p=>({...p,id:'announcement:'+p.id,speaker:{name:'Narrator',voice:'marin'}}))];

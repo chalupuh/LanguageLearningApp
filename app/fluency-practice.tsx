@@ -4,9 +4,9 @@ import {connectorSuggestions,type ConnectorSuggestion} from "../lib/retell-conne
 import "./fluency-practice.css";
 export type FluencyDraft={plan:string;phase:number;gap:string;quiet:boolean;result:string};
 export const emptyFluencyDraft:FluencyDraft={plan:"",phase:0,gap:"",quiet:false,result:""};
-export function restoreFluencyDraft(value:unknown):FluencyDraft{
+export function restoreFluencyDraft(value:unknown,planLimit=600):FluencyDraft{
  const v=value as Partial<FluencyDraft>|null;if(!v||typeof v!=="object")return {...emptyFluencyDraft};
- const plan=typeof v.plan==="string"?v.plan.slice(0,600):"",gap=typeof v.gap==="string"?v.gap.slice(0,220):"";
+ const plan=typeof v.plan==="string"?v.plan.slice(0,planLimit):"",gap=typeof v.gap==="string"?v.gap.slice(0,220):"";
  const phase=Number.isInteger(v.phase)&&Number(v.phase)>=0&&Number(v.phase)<=3?Number(v.phase):0;
  return {plan,gap,phase:plan.trim().length<5?0:!gap.trim()&&phase>1?1:phase,quiet:v.quiet===true,result:typeof v.result==="string"?v.result.slice(0,100):""};
 }
