@@ -48,3 +48,5 @@ yarn-error.log*
 /docs/intake/**/export-*.txt
 
 /worker-configuration.d.ts
+
+docs/intake/*/export-*.txt
