@@ -128,6 +128,19 @@ test("Paris progress uses bounded practice milestones, not a B2 proficiency scor
   assert.match(nonFrenchOnly,/aria-valuenow="0"/);
   assert.match(nonFrenchOnly,/--tower-fill:0%/);
   assert.match(nonFrenchOnly,/<strong>5,000 <small>XP<\/small>/);
+  assert.match(nonFrenchOnly,/0 \/ 5,000 French XP<br\/>5,000 French XP remaining/);
+  for (const xp of [3200, 4200]) {
+    const mixed = renderProgress({xp, frenchXp:3200, swedishXp:xp-3200, spanishXp:0});
+    assert.match(mixed,/<strong>64%<\/strong>.*3,200 \/ 5,000 French XP<br\/>1,800 French XP remaining/);
+    assert.match(mixed,/aria-valuetext="3200 French XP, 64 percent[^"]*1,800 French XP remaining"/);
+  }
+  const nearlyFilled = renderProgress({xp:4999, frenchXp:4999, swedishXp:0, spanishXp:0});
+  assert.match(nearlyFilled,/<strong>99%<\/strong>.*4,999 \/ 5,000 French XP<br\/>1 French XP remaining/);
+  for (const frenchXp of [5000, 5500]) {
+    const filled = renderProgress({xp:frenchXp, frenchXp, swedishXp:0, spanishXp:0});
+    assert.match(filled,/<strong>100%<\/strong>.*French practice milestone complete/);
+    assert.match(filled,/aria-valuenow="5000"/);
+  }
   const frenchOnly = renderProgress({language:"sv", xp:5000, frenchXp:5000, swedishXp:0, spanishXp:0});
   assert.match(frenchOnly,/aria-valuenow="0"/);
   assert.match(frenchOnly,/class="swedish-fish"[^>]*--tower-fill:0%/);
