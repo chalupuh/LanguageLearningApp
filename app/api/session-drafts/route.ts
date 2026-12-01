@@ -1,11 +1,13 @@
 import { authorizeLearningRequest as authorizeAppRequest } from "../learning-track";
-import { validDraft, validDraftSource } from "../../../lib/session-drafts";
+import { validDraft, validDraftSource, wordSearchDraftSource } from "../../../lib/session-drafts";
+import { readWordSearchDraft } from "../../../lib/word-search";
 const headers = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request) {
   const auth = authorizeAppRequest(request);
   if (!auth.identity) return Response.json({ error: "Sign in to restore practice." }, { status: auth.status, headers });
   const source = new URL(request.url).searchParams.get("source");
   if (source && !validDraftSource(source)) return Response.json({ error: "Invalid passage." }, { status: 400, headers });
+  if (source === wordSearchDraftSource && auth.language !== "fr") return Response.json({ error: "Choose the French track to open Word Search." }, { status: 400, headers });
   try {
     const [{ getDb }, { sessionDrafts }, { eq, and, desc }] = await Promise.all([import("../../../db"), import("../../../db/schema"), import("drizzle-orm")]);
     const rows = await getDb().select().from(sessionDrafts).where(source ? and(eq(sessionDrafts.userId, auth.identity.userId), eq(sessionDrafts.source, source)) : eq(sessionDrafts.userId, auth.identity.userId)).orderBy(desc(sessionDrafts.updatedAt)).limit(source ? 1 : 100);
@@ -21,6 +23,7 @@ export async function PUT(request: Request) {
   let body;
   try { body = JSON.parse(raw); } catch { return Response.json({ error: "Invalid draft." }, { status: 400, headers }); }
   if (!validDraftSource(body?.source) || !validDraft(body?.state) || !Number.isSafeInteger(body?.revision) || body.revision < 0) return Response.json({ error: "Invalid practice draft." }, { status: 400, headers });
+  if (body.source === wordSearchDraftSource && (auth.language !== "fr" || !readWordSearchDraft(body.state))) return Response.json({ error: "Invalid French Word Search round." }, { status: 400, headers });
   try {
     const [{ getDb }, { sessionDrafts }, { eq, and }] = await Promise.all([import("../../../db"), import("../../../db/schema"), import("drizzle-orm")]);
     const db = getDb(), revision = body.revision + 1, updatedAt = Date.now();

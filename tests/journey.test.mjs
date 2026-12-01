@@ -357,6 +357,7 @@ async function moduleUrl(path){
   "../../../content/french-context-vocabulary":"content/french-context-vocabulary.ts", "../lib/phrase-context.ts":"lib/phrase-context.ts",
   "../../../content/releases":"content/releases.ts",
   "../../../content/french-crosswords":"content/french-crosswords.ts", "../../../lib/crossword":"lib/crossword.ts",
+  "./puzzle-random.ts":"lib/puzzle-random.ts",
   "../../../content/announcements":"content/announcements.ts", "../../../content/listening-challenges":"content/listening-challenges.ts", "../../../content/situations":"content/situations.ts", "./advanced-server-situations.ts":"content/advanced-server-situations.ts", "../../../lib/feedback-notes":"lib/feedback-notes.ts", "../../db/schema":"db/schema.ts",
   "../../../db/schema":"db/schema.ts",
  };

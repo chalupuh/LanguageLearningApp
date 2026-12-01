@@ -29,9 +29,9 @@ test("draft API saves through real SQLite, enforces account ownership and reject
     const schema = moduleUrl((await readFile(new URL("db/schema.ts", root), "utf8")).replace('"drizzle-orm/sqlite-core"', JSON.stringify(import.meta.resolve("drizzle-orm/sqlite-core"))));
     const db = moduleUrl("export const getDb = () => globalThis.__sessionDraftDb");
     let source = await readFile(new URL("app/api/session-drafts/route.ts", root), "utf8");
-    for (const [specifier, url] of Object.entries({ "../learning-track": auth, "../../../lib/session-drafts": moduleUrl(validation), "../../../db": db, "../../../db/schema": schema, "drizzle-orm": import.meta.resolve("drizzle-orm") })) source = source.replaceAll(JSON.stringify(specifier), JSON.stringify(url));
+    for (const [specifier, url] of Object.entries({ "../learning-track": auth, "../../../lib/session-drafts": moduleUrl(validation), "../../../lib/word-search": new URL("lib/word-search.ts", root).href, "../../../db": db, "../../../db/schema": schema, "drizzle-orm": import.meta.resolve("drizzle-orm") })) source = source.replaceAll(JSON.stringify(specifier), JSON.stringify(url));
     const { GET, PUT } = await import(moduleUrl(source));
-    const request = (body, user = "nikki", origin = "https://app.test") => new Request("https://app.test/api/session-drafts", { method: body ? "PUT" : "GET", headers: { "oai-authenticated-user-id": user, "oai-authenticated-user-email": user + "@example.com", origin }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const request = (body, user = "nikki", origin = "https://app.test", query = "") => new Request("https://app.test/api/session-drafts"+query, { method: body ? "PUT" : "GET", headers: { "oai-authenticated-user-id": user, "oai-authenticated-user-email": user + "@example.com", origin }, ...(body ? { body: JSON.stringify(body) } : {}) });
     assert.equal((await GET(new Request("https://app.test/api/session-drafts"))).status, 401);
     assert.equal((await GET(request(null, "outsider"))).status, 403);
     const body = { source: "library:cafe", state: base, revision: 0 };
@@ -46,6 +46,17 @@ test("draft API saves through real SQLite, enforces account ownership and reject
     assert.equal((await (await GET(request(null, "owner"))).json()).drafts.length, 0);
     assert.equal((await PUT(request({ ...body, userId: "nikki" }, "owner"))).status, 200);
     assert.equal((await (await GET(request())).json()).drafts[0].state.text, "Retell");
+    const { newWordSearchDraft } = await import("../lib/word-search.ts");
+    const round = {source:"word-search:fr", revision:0, state:{...newWordSearchDraft(), seed:"test-round"}};
+    assert.equal((await PUT(request(round, "nikki", "https://app.test", "?language=sv"))).status, 400);
+    assert.equal((await PUT(request({...round,state:{...round.state,found:[{word:"wrong",start:0,end:1}]}}))).status, 400);
+    assert.equal((await PUT(request(round))).status, 200);
+    assert.equal((await PUT(request({...body,source:"crossword:fr",state:{...base,title:"Crossword fixture"}}))).status, 200);
+    assert.equal((await PUT(request(round))).status, 409);
+    const query = "?source=word-search%3Afr";
+    assert.deepEqual((await (await GET(request(null,"nikki","https://app.test",query))).json()).drafts[0].state, round.state);
+    assert.equal((await GET(request(null,"nikki","https://app.test",query+"&language=es"))).status, 400);
+    assert.equal((await (await GET(request(null,"owner","https://app.test",query))).json()).drafts.length, 0);
   } finally {
     if (previous === undefined) delete process.env.ALLOWED_USER_EMAILS; else process.env.ALLOWED_USER_EMAILS = previous;
     delete globalThis.__sessionDraftDb; sqlite.close();
@@ -54,7 +65,7 @@ test("draft API saves through real SQLite, enforces account ownership and reject
 
 test("draft contract accepts recoverable state and rejects invalid identities and oversized drafts", () => {
   assert.equal(validDraft(base), true);
-  for (const source of ["library:cafe", "studio:Zpcrn1b6baQ", "crossword:fr"]) assert.equal(validDraftSource(source), true);
+  for (const source of ["library:cafe", "studio:Zpcrn1b6baQ", "crossword:fr", "word-search:fr"]) assert.equal(validDraftSource(source), true);
   for (const source of ["other:123", "studio:bad", "../nikki", "", null]) assert.equal(validDraftSource(source), false);
   for (const state of [null, [], { ...base, version: 2 }, { ...base, step: 4 }, { ...base, done: "yes" }, { ...base, transcript: "é".repeat(150000) }]) assert.equal(validDraft(state), false);
 });
@@ -108,7 +119,7 @@ test("session hook restores, autosaves, survives unmount and prevents stale-tab 
   try {
     let code = await readFile(new URL("app/session-recovery.tsx", root), "utf8");
     code = code.slice(0, code.indexOf("export function SessionSaveStatus"));
-    code = code.replace('import { useEffect, useRef, useState } from "react";', "const { useEffect, useRef, useState } = globalThis.__draftHooks;").replace('import { validDraft, validDraftSource } from "../lib/session-drafts";', validation.replaceAll("export ", "")).replace('import "./session-recovery.css";', "");
+    code = code.replace('import { useEffect, useRef, useState } from "react";', "const { useEffect, useRef, useState } = globalThis.__draftHooks;").replace('import { validDraft, validDraftSource, wordSearchDraftSource } from "../lib/session-drafts";', validation.replaceAll("export ", "")).replace('import "./session-recovery.css";', "");
     hook = (await import(moduleUrl(code))).useSessionDraft;
     remote.set(source, { source, state: { ...base, step: 2, text: "Bonjour", audioPosition: 19 }, revision: 1 });
     await mount();

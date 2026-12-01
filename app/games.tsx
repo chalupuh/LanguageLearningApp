@@ -4,6 +4,7 @@ import {crosswordLevels,crosswordTopics,entriesForLevel,type CrosswordLevel,type
 import {generateCrossword,normalizeCrosswordAnswer,type CrosswordPuzzle,type CrosswordWord} from "../lib/crossword";
 import type {Activity} from "../lib/journey";
 import {useSessionDraft} from "./session-recovery";
+import WordSearch from "./word-search";
 
 const crosswordSizes={quick:{label:"Quick",detail:"7 words",board:13,words:7},standard:{label:"Standard",detail:"9 words",board:15,words:9},challenge:{label:"Challenge",detail:"up to 11 words",board:17,words:11}} as const;
 type CrosswordSize=keyof typeof crosswordSizes;
@@ -17,7 +18,20 @@ const validHints=(value:unknown)=>value&&typeof value==="object"&&!Array.isArray
 const restoreDraft=(value:unknown):CrosswordDraft|null=>{if(!value||typeof value!=="object")return null;const draft=value as Partial<CrosswordDraft>;if(draft.version!==1||draft.step!==0||typeof draft.done!=="boolean"||!crosswordLevels.includes(draft.level as CrosswordLevel)||!Object.hasOwn(crosswordSizes,String(draft.size))||!crosswordTopics.includes(draft.topic as CrosswordTopic)||(draft.seed!==null&&typeof draft.seed!=="string")||!validAnswers(draft.answers)||typeof draft.checked!=="boolean"||!Array.isArray(draft.revealed)||draft.revealed.some(id=>typeof id!=="string")||!validHints(draft.hints))return null;return draft as CrosswordDraft};
 const eventDetails=(event:Activity)=>{try{return JSON.parse(event.details) as Record<string,unknown>}catch{return {}}};
 
-export default function Games({events=[],onRecord=async()=>null}:{events?:Activity[];onRecord?:(activity:Record<string,unknown>)=>Promise<RecordResult>}){
+export type FrenchGame = "crossword" | "word-search";
+type GameProps = { events?: Activity[]; onRecord?: (activity: Record<string, unknown>) => Promise<RecordResult> };
+
+export default function Games({ game, onChoose, ...props }: GameProps & { game: FrenchGame; onChoose: (game: FrenchGame) => void }) {
+ return <>
+  <div className="game-library-switch" role="group" aria-label="French games">
+   <button type="button" aria-pressed={game === "crossword"} onClick={() => onChoose("crossword")}>Crossword</button>
+   <button type="button" aria-pressed={game === "word-search"} onClick={() => onChoose("word-search")}>Word Search</button>
+  </div>
+  {game === "word-search" ? <WordSearch/> : <CrosswordGame {...props}/>}
+ </>;
+}
+
+function CrosswordGame({events=[],onRecord=async()=>null}:GameProps){
  const [level,setLevel]=useState<CrosswordLevel>("A1"),[size,setSize]=useState<CrosswordSize>("standard"),[topic,setTopic]=useState<CrosswordTopic>("mixed"),[seed,setSeed]=useState<string|null>(null),[answers,setAnswers]=useState<Record<string,string>>({}),[checked,setChecked]=useState(false),[revealed,setRevealed]=useState<Set<string>>(new Set()),[hints,setHints]=useState<Record<string,number>>({}),[completion,setCompletion]=useState<Completion>(null),[completionError,setCompletionError]=useState("");
  const recorded=useRef(new Set<string>());
  const config=crosswordSizes[size];
