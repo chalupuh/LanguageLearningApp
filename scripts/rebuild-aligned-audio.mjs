@@ -10,7 +10,7 @@ import {situations} from '../content/situations.ts';
 import {speechTurns,recordingSignature,pcmWave,RECORDING_VERSION} from '../lib/passage-speech.ts';
 import {validateAudioCatalog,validatePcmTurn,validateTurnReceipt,validateRecordingAssembly} from '../lib/audio-recording-validation.ts';
 import {speechInstructions} from '../lib/speech-policy.ts';
-const catalog=[...passages,...spanishBeginnerPassages,...spanishLabAudioPassages,...passages.flatMap(p=>{const v=parisianVariant(p);return v?[v]:[]}),...[...announcements,...situations].map(p=>({...p,id:'announcement:'+p.id,speechStyle:p.language==='fr'&&['A1','A2'].includes(p.level)?'beginner':undefined,speaker:{name:'Narrator',voice:'marin'}}))];
+const catalog=[...passages,...spanishBeginnerPassages,...spanishLabAudioPassages,...passages.flatMap(p=>{const v=parisianVariant(p);return v?[v]:[]}),...[...announcements,...situations].filter(p=>!p.audioFile).map(p=>({...p,id:'announcement:'+p.id,speechStyle:p.language==='fr'&&['A1','A2'].includes(p.level)?'beginner':undefined,speaker:{name:'Narrator',voice:'marin'}}))];
 // Preflight the entire batch before reading credentials or making any paid call.
 validateAudioCatalog(catalog);
 if(process.argv.includes('--check')){

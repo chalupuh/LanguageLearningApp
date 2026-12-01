@@ -22,6 +22,9 @@ export function frenchAccess(level:string,course:FrenchCourse,completed:readonly
  const rank:Record<string,number>={A1:0,A2:1,B1:2,"B1+":2,B2:3,"B2+":3};
  return level in rank && rank[level]<=rank[frenchStage(course,completed)];
 }
+export function frenchListeningAccess(level:string,course:FrenchCourse,completed:readonly string[],category?: "situations") {
+ return frenchAccess(category==="situations"&&level==="C1"?"B2":level,course,completed);
+}
 export function verifiedCourseCompletions(events:{kind:string;source:string}[]) {
  return [...new Set(events.filter(e=>e.kind==="loop"||e.kind==="review").map(e=>e.source).filter(s=>s.startsWith("library:")).map(s=>s.slice(8)))];
 }

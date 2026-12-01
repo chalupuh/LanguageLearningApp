@@ -25,8 +25,8 @@ test('the advanced French collection adds twelve distinct B1+ and B2 listening l
  assert.ok(new Set(advanced.map(p=>p.topic)).size>=10);assert.equal(new Set(advanced.map(p=>p.id)).size,12);
  for(const p of advanced){assert.equal(parisianVariant(p),null);assert.match(speechInstructions('fr',p.speechStyle),/authentic conversational pace/);}
 });
-test('all 24 French checks have close distractors and independently authored written-answer prompts',()=>{
- const catalog=[...announcements,...situations].filter(p=>p.language!=='sv'&&!['A1','A2'].includes(p.level));assert.equal(catalog.length,24);
+test('all 36 French checks above A2 have close distractors and independently authored written-answer prompts',()=>{
+ const catalog=[...announcements,...situations].filter(p=>(p.language||'fr')==='fr'&&!['A1','A2'].includes(p.level));assert.equal(catalog.length,36);
  for(const item of catalog){
   const hard=listeningQuestions(item,'close'),written=listeningQuestions(item,'write');assert.equal(hard.length,3);assert.equal(written.length,3);assert.ok(challengeDetails(item));
   assert.equal(scoreListening(item,'close',hard.map(q=>q.answer)).score,100);assert.equal(scoreListening(item,'close',hard.map(q=>(q.answer+1)%3)).score,0);
@@ -41,6 +41,33 @@ test('all 24 French checks have close distractors and independently authored wri
  assert.equal(listeningAnswerMatches('nineteen',['twenty']),false);
  const mall=announcements.find(p=>p.id==='mall-closing');assert.equal(scoreListening(mall,'write',['in five minutes','the checkouts','exit']).score,100);
  assert.throws(()=>listeningQuestions(announcements.find(p=>p.language==='sv'),'close'));
+});
+test('advanced Server Situations have two versions per story, coverage across all modes, and bundled customer prompts',async()=>{
+ const advanced=situations.filter(item=>['B2','C1'].includes(item.level));
+ const {readFile}=await import('node:fs/promises');
+ assert.equal(new Set(advanced.map(item=>item.text)).size,12);
+ for(const level of ['B2','C1']){
+  const items=advanced.filter(item=>item.level===level);
+  assert.equal(items.length,6);
+  assert.equal(new Set(items.map(item=>item.customerPrompt.audioFile)).size,3);
+  for(const item of items){
+   assert.match(item.customerPrompt.text,/\?$/);
+   assert.ok(item.modelReply);
+   assert.deepEqual(scoreListening(item,'standard',item.questions.map(q=>q.answer)).skills.map(q=>q.explanation),item.questions.map(q=>q.explanation));
+  }
+ }
+ const refund=advanced.find(item=>item.id==='situation-deposit-1');
+ assert.equal(scoreListening(refund,'write',['30 €','jeudi midi','taken off the bill']).score,100);
+ assert.equal(scoreListening(refund,'write',['30','jeudi','deducted']).score,33);
+ const french=situations.filter(item=>item.language==='fr');
+ assert.ok(french.every(item=>item.customerPrompt?.text&&item.modelReply));
+ const assets=new Set([...advanced.map(item=>item.audioFile),...french.map(item=>item.customerPrompt.audioFile)]);
+ assert.equal(assets.size,24);
+ for(const asset of assets){
+  const bytes=await readFile(new URL('../public'+asset,import.meta.url));
+  assert.equal(bytes.toString('ascii',0,3),'ID3',asset);
+  assert.ok(bytes.length>12_000,asset);
+ }
 });
 test('English and French summaries remain separate and writing feedback is bounded',()=>{
  assert.equal(listeningSummary('A woman orders coffee.','Une femme commande un café.'),'English: A woman orders coffee.\nFrench: Une femme commande un café.');

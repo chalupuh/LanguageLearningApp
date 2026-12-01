@@ -1,6 +1,8 @@
-type Question={skill:string;prompt:string;options:string[];answer:number};
-export type Announcement={id:string;title:string;level:string;text:string;questions:Question[];language?:"fr"|"sv"|"es";category?:"situations"};
-const q=(skill:string,prompt:string,options:string[],answer:number):Question=>({skill,prompt,options,answer});
+export type ListeningQuestion={skill:string;prompt:string;options:string[];answer:number;explanation?:string};
+export type ListeningDetail={wrong:[string,string];gap:string;accepted:string[]};
+export type CustomerPrompt={text:string;audioFile:string};
+export type Announcement={id:string;title:string;level:string;text:string;questions:ListeningQuestion[];language?:"fr"|"sv"|"es";category?:"situations";audioFile?:string;customerPrompt?:CustomerPrompt;modelReply?:string;challenge?:ListeningDetail[]};
+const q=(skill:string,prompt:string,options:string[],answer:number):ListeningQuestion=>({skill,prompt,options,answer});
 export const announcements:Announcement[]=[
  {"id":"fr-a1-library","language":"fr","title":"The library closes at six","level":"A1","text":"La bibliothèque ferme à dix-huit heures. Rapportez les livres à l’accueil, s’il vous plaît. La sortie est à gauche.","questions":[{"skill":"Details","prompt":"When does the library close?","options":["At five","At six in the evening","At eight"],"answer":1},{"skill":"Action","prompt":"Where should you return the books?","options":["At reception","Outside","Upstairs"],"answer":0},{"skill":"Details","prompt":"Where is the exit?","options":["Right","Upstairs","Left"],"answer":2}]},
  {"id":"fr-a2-opening","language":"fr","title":"The café opens later today","level":"A2","text":"Aujourd’hui, le café ouvrira à dix heures au lieu de neuf heures. Nous nettoyons la salle ce matin. Demain, nous reprendrons les horaires habituels. Merci de votre patience.","questions":[{"skill":"Details","prompt":"When does the café open today?","options":["At nine","At ten","At eleven"],"answer":1},{"skill":"Meaning","prompt":"Why is opening later today?","options":["Staff are cleaning the room","The coffee machine is broken","There is no milk"],"answer":0},{"skill":"Action","prompt":"When do normal hours return?","options":["Next week","This evening","Tomorrow"],"answer":2}]},

@@ -45,7 +45,7 @@ test('PCM assembly retains all samples in one seekable WAV container',()=>{
  assert.equal(new TextDecoder().decode(wave.slice(0,4)),'RIFF');assert.equal(view.getUint32(4,true),42);assert.equal(view.getUint32(40,true),6);assert.equal(view.getUint32(24,true),24000);assert.deepEqual(wave.slice(44),Uint8Array.from([1,2,3,4,5,6]));
 });
 test('all 123 catalog recordings contain every assigned turn in order, with valid audio samples and WAV lengths',async()=>{
- const catalog=[...passages.filter(p=>p.speechStyle!=='beginner'),...passages.flatMap(p=>{const v=parisianVariant(p);return v?[v]:[]}),...[...announcements,...situations].filter(p=>!(p.language==="fr"&&["A1","A2"].includes(p.level))).map(p=>({...p,id:'announcement:'+p.id,speaker:{name:'Narrator',voice:'marin'}}))];
+ const catalog=[...passages.filter(p=>p.speechStyle!=='beginner'),...passages.flatMap(p=>{const v=parisianVariant(p);return v?[v]:[]}),...[...announcements,...situations].filter(p=>!p.audioFile&&!(p.language==="fr"&&["A1","A2"].includes(p.level))).map(p=>({...p,id:'announcement:'+p.id,speaker:{name:'Narrator',voice:'marin'}}))];
  assert.equal(catalog.length,123);
  for(const passage of catalog){
   const record=audioRecordings[passage.id];assert.ok(record,passage.id);assert.equal(record.signature,recordingSignature(passage),passage.id);

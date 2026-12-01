@@ -1,4 +1,5 @@
 import type {Announcement} from "./announcements";
+import {advancedServerSituations} from "./advanced-server-situations.ts";
 // Alternative wording tests transfer of meaning, not recall of one recording.
 const scenarios=[
  {id:"bill",title:"A surprise on the bill",language:"fr",level:"B1+",variants:["Vous avez raison, le café a été compté deux fois. Je vais corriger l’addition. Attendez un instant avant de payer, s’il vous plaît.","Ah oui, il y a une erreur : on vous a facturé deux cafés au lieu d’un. Je vous apporte une nouvelle addition tout de suite."],change:"One coffee was charged twice by mistake",action:"Wait for the corrected bill before paying",reply:"Merci. On attend l’addition corrigée avant de régler.",skill:"payment"},
@@ -15,8 +16,21 @@ const scenarios=[
  {id:"es-cash",title:"The machine does not take cards",language:"es",level:"A2",variants:["Esta máquina solo acepta efectivo. Para pagar con tarjeta, haga su pedido en la caja.","Aquí no funciona la tarjeta. Puede usar monedas o pagar con tarjeta en el mostrador."],change:"The machine only accepts cash",action:"Use cash or pay by card at the checkout",reply:"Prefiero pagar con tarjeta. Voy a la caja.",skill:"payment"},
  {id:"es-kitchen",title:"The kitchen is closing",language:"es",level:"A2",variants:["La cocina cierra en diez minutos. Todavía puede pedir un plato, pero después solo habrá bebidas y postres.","Si quiere ordenar comida, tiene que hacerlo ahora. La cocina cerrará en diez minutos; el bar seguirá abierto."],change:"The kitchen closes in ten minutes",action:"Order food now or choose drinks and dessert later",reply:"Gracias. Quiero pedir la comida ahora.",skill:"service-hours"},
 ] as const;
-export const situations:Announcement[]=scenarios.flatMap(s=>s.variants.map((text,index)=>({id:`situation-${s.id}-${index+1}`,title:`${s.title} · ${index+1}`,level:s.level,language:s.language,category:"situations",text,questions:[
+const frenchCustomerPrompts: Record<string, string> = {
+ bill: "Vous préférez attendre ici pendant que je fais corriger l’addition ?",
+ oven: "Vous préférez votre café tout de suite ou avec le croissant ?",
+ table: "Est-ce que je peux vous installer à l’autre table ?",
+ milk: "Vous préférez du lait de soja ou un café noir ?",
+ breakfast: "Est-ce que je vous sers la tartine et la boisson séparément ?",
+ cash: "Vous souhaitez payer en espèces ici ou par carte au comptoir ?",
+};
+
+const existingSituations: Announcement[] = scenarios.flatMap(s=>s.variants.map((text,index)=>({id:`situation-${s.id}-${index+1}`,title:`${s.title} · ${index+1}`,level:s.level,language:s.language,category:"situations",text,
+ ...(s.language==="fr" ? { customerPrompt: { text: frenchCustomerPrompts[s.id], audioFile: `/audio/server-situations/v1/${s.id}-prompt.mp3` }, modelReply: s.reply } : {}),
+ questions:[
  {skill:s.skill,prompt:"What did the server say?",options:[s.change,"Your order is ready to collect","The whole café is closing"],answer:0},
  {skill:"Action",prompt:"What should you do?",options:["Wait without changing anything",s.action,"Leave immediately"],answer:1},
  {skill:"Response",prompt:"Which response fits?",options:[s.language==="sv"?"Var ligger stationen?":s.language==="es"?"¿Dónde está la estación?":"Où est la gare ?",s.language==="sv"?"Jag heter Anna.":s.language==="es"?"Hace buen tiempo hoy.":"Il fait beau aujourd’hui.",s.reply],answer:2},
  ].map((q,i)=>{const offset=(index+i+s.id.length)%3;return {...q,options:[...q.options.slice(offset),...q.options.slice(0,offset)],answer:(q.answer-offset+3)%3};})})));
+
+export const situations = [...existingSituations, ...advancedServerSituations];

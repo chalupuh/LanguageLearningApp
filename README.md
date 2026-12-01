@@ -153,6 +153,12 @@ every catalog recording, speaker assignment, turn boundary, and missing-file fal
 Do not replace a conversation with one narrator; ambiguous short phrases should
 use the original conversation recording rather than guessing a speaker.
 
+The B2/C1 Server Situations and French customer questions use bundled MP3 files
+under `public/audio/server-situations/v1/`, voiced with [Piper's SIWIS French model](https://huggingface.co/rhasspy/piper-voices/blob/0c9c5d340496a47205a799eb046aab69334a88e9/fr/fr_FR/siwis/medium/MODEL_CARD).
+The model was trained on the [SIWIS French Speech Synthesis Database](https://datashare.ed.ac.uk/handle/10283/2353), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+When changing these scripts, regenerate the corresponding MP3s and bump their
+asset path version so cached audio matches the new wording.
+
 ## Learn More
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)

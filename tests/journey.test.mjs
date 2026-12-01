@@ -90,12 +90,33 @@ test("new persistent APIs protect revisions, quotas, request ownership, release 
   const duplicate=(await(await ann.POST(req("announcements","POST",answer))).json());assert.equal(duplicate.awarded,0);assert.equal(duplicate.result.condition,"first");
   await ann.POST(req("announcements","POST",{...answer,listens:2,answers:[0,0,0],attemptId:"attempt-00000000002"}));
   const history=(await(await ann.GET(req("announcements"))).json()).attempts;assert.equal(history.length,2);assert.equal(history.find(a=>a.score===33).condition,"familiar");assert.deepEqual(new Set(history.map(a=>a.score)),new Set([100,33]));
-  assert.equal((await(await ann.GET(req("announcements?category=situations"))).json()).items.length,12);
+  const liveSituations=(await(await ann.GET(req("announcements?category=situations"))).json()).items;
+  assert.equal(liveSituations.length,24);
+  assert.ok(liveSituations.every(item=>item.customerPrompt?.audioFile&&!item.modelReply));
   assert.equal((await(await ann.GET(req("announcements?language=sv&category=situations"))).json()).items.length,6);
   const {situations}=await import("../content/situations.ts"),situation=situations.find(item=>item.id==="situation-oven-1"),situationAnswer={id:situation.id,answers:situation.questions.map(question=>question.answer),listens:1,attemptId:"attempt-00000000003"};
   assert.equal((await ann.POST(req("announcements","POST",situationAnswer))).status,400,"situations require an active customer response");
   const spoken=await ann.POST(req("announcements","POST",{...situationAnswer,responseMode:"spoken"}));assert.equal(spoken.status,200);assert.equal((await spoken.json()).result.responseMode,"spoken");
   const typed=await ann.POST(req("announcements","POST",{...situationAnswer,attemptId:"attempt-00000000004",reply:" Je vais attendre, merci. "}));assert.equal((await typed.json()).result.reply,"Je vais attendre, merci.");
+  const c1=situations.find(item=>item.id==="situation-terrace-1");
+  const advancedAttempt={id:c1.id,answers:c1.questions.map(question=>question.answer),listens:1,attemptId:"attempt-00000000005",reply:"La table près de la vitre me convient."};
+  sqlite.prepare("INSERT INTO learner_progress VALUES(?,?,?,?)").run("owner","owner@example.com",JSON.stringify({frenchCourse:"beginner-v2"}),1);
+  assert.ok(!(await(await ann.GET(req("announcements?category=situations","GET",undefined,"owner"))).json()).items.some(item=>item.level==="C1"));
+  assert.equal((await ann.POST(req("announcements?category=situations","POST",advancedAttempt,"owner"))).status,403);
+  const {requirements}=await import("../lib/french-progression.ts");
+  const insertEvent=sqlite.prepare("INSERT INTO journey_events (user_id,id,kind,source,xp,created_at,details) VALUES (?,?,?,?,?,?,?)");
+  for(const id of Object.values(requirements).flat()){
+   insertEvent.run("owner","loop:"+id,"loop","library:"+id,40,Date.now(),"{}");
+  }
+  assert.equal((await(await ann.GET(req("announcements?category=situations&difficulty=write","GET",undefined,"owner"))).json()).items.filter(item=>item.level==="C1").length,6);
+  const advancedSaved=await(await ann.POST(req("announcements?category=situations","POST",advancedAttempt,"owner"))).json();
+  assert.equal(advancedSaved.awarded,25);
+  assert.equal(advancedSaved.modelReply,c1.modelReply);
+  assert.equal(advancedSaved.result.skills[0].explanation,c1.questions[0].explanation);
+  const switched=await(await ann.POST(req("announcements?category=situations","POST",{...advancedAttempt,difficulty:"write",answers:["non","vent","près de la vitre"],attemptId:"attempt-00000000006",reply:"",responseMode:"spoken"},"owner"))).json();
+  assert.equal(switched.awarded,0);
+  assert.equal(switched.result.score,100);
+  assert.equal(switched.result.responseMode,"spoken");
  }finally{for(const [key,value]of [["ALLOWED_USER_EMAILS",oldAllowed],["OWNER_EMAIL",oldOwner]])if(value===undefined)delete process.env[key];else process.env[key]=value;delete globalThis.__journeyTestDb;sqlite.close();}
 });
 
@@ -335,7 +356,7 @@ async function moduleUrl(path){
   "../../../content/passages":"content/passages.ts","../../../content/checkpoints":"content/checkpoints.ts",
   "../../../content/releases":"content/releases.ts",
   "../../../content/french-crosswords":"content/french-crosswords.ts", "../../../lib/crossword":"lib/crossword.ts",
-  "../../../content/announcements":"content/announcements.ts", "../../../content/listening-challenges":"content/listening-challenges.ts", "../../../content/situations":"content/situations.ts", "../../../lib/feedback-notes":"lib/feedback-notes.ts", "../../db/schema":"db/schema.ts",
+  "../../../content/announcements":"content/announcements.ts", "../../../content/listening-challenges":"content/listening-challenges.ts", "../../../content/situations":"content/situations.ts", "./advanced-server-situations.ts":"content/advanced-server-situations.ts", "../../../lib/feedback-notes":"lib/feedback-notes.ts", "../../db/schema":"db/schema.ts",
   "../../../db/schema":"db/schema.ts",
  };
  for(const [specifier,target]of Object.entries(replacements))if(source.includes('"'+specifier+'"'))source=source.replaceAll('"'+specifier+'"',JSON.stringify(await moduleUrl(target)));

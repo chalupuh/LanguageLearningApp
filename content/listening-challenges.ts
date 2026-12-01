@@ -1,6 +1,6 @@
-import type {Announcement} from "./announcements";
+import type {Announcement, ListeningDetail} from "./announcements";
 export type ListeningDifficulty="standard"|"close"|"write";
-type Detail={wrong:[string,string];gap:string;accepted:string[]};
+type Detail=ListeningDetail;
 const d=(wrong:[string,string],gap:string,accepted:string[]):Detail=>({wrong,gap,accepted});
 const details:Record<string,Detail[]>={
  "es-a1-tienda":[d(["In five minutes","In twenty minutes"],"How many minutes until the store closes?",["10","ten","diez"]),d(["Wait by the entrance","Go upstairs"],"Where should shoppers go to pay?",["checkout","the checkout","cash register","caja","la caja"]),d(["On the left","Straight ahead"],"Is the exit on the right or left?",["right","on the right","derecha","a la derecha"])],
@@ -34,7 +34,7 @@ const scenarios:Record<string,Detail[]>={
  breakfast:[d(["Breakfast is available only as a complete deal","The breakfast deal now includes a free coffee"],"Is the breakfast deal still available? Yes or no.",["no","non"]),d(["Order the breakfast deal without the drink","Order the toast and drink only as a set menu"],"Must toast and a hot drink be ordered together or separately?",["separately","separate","séparément","à part","a la carte","à la carte"]),d(["Je prends la formule avec les œufs, alors.","La formule petit-déjeuner est toujours au même prix ?"],"Complete: « Combien coûtent la tartine et le café ___ ? »",["séparément"])],
  cash:[d(["The machine takes cards but no coins","The counter takes cash but no cards"],"Can you pay by card at the machine? Yes or no.",["no","non"]),d(["Pay by card at the machine or cash at the counter only","Pay by card only after buying two coffees"],"Where can you pay by card?",["counter","the counter","checkout","comptoir","au comptoir","caisse","à la caisse"]),d(["Je paie par carte sur le distributeur.","La machine acceptera ma carte si je réessaie."],"Complete: « Je vais commander au ___. »",["comptoir","counter"])],
 };
-export function challengeDetails(item:Announcement){if(item.language==="sv")return undefined;const scenario=item.id.match(/^situation-(.+)-[12]$/)?.[1];return scenario?scenarios[scenario]:details[item.id];}
+export function challengeDetails(item:Announcement){if(item.language==="sv")return undefined;if(item.challenge)return item.challenge;const scenario=item.id.match(/^situation-(.+)-[12]$/)?.[1];return scenario?scenarios[scenario]:details[item.id];}
 export function isListeningDifficulty(value:unknown):value is ListeningDifficulty{return value==="standard"||value==="close"||value==="write";}
 export function listeningQuestions(item:Announcement,difficulty:ListeningDifficulty){
  const authored=challengeDetails(item);
@@ -61,6 +61,12 @@ export function listeningAnswerMatches(value:string,accepted:string[]){
 export function scoreListening(item:Announcement,difficulty:ListeningDifficulty,answers:unknown[]){
  const questions=listeningQuestions(item,difficulty);
  if(answers.length!==questions.length||answers.some(a=>difficulty==="write"?typeof a!=="string"||!a.trim()||a.length>180:!Number.isInteger(a)||Number(a)<0||Number(a)>2))throw Error("Answer every question using the selected difficulty.");
- const skills=questions.map((q,i)=>({skill:q.skill,correct:difficulty==="write"?listeningAnswerMatches(String(answers[i]),q.accepted):q.answer===answers[i],answer:difficulty==="write"?q.accepted[0]:q.options[q.answer]}));
+ const skills=questions.map((q,i)=>{
+  const written=String(answers[i]);
+  const correct=difficulty!=="write"?q.answer===answers[i]
+   :item.challenge?q.accepted.some(candidate=>normalizeListeningAnswer(candidate)===normalizeListeningAnswer(written))
+   :listeningAnswerMatches(written,q.accepted);
+  return {skill:q.skill,correct,answer:difficulty==="write"?q.accepted[0]:q.options[q.answer],...(q.explanation?{explanation:q.explanation}:{})};
+ });
  return {score:Math.round(skills.filter(s=>s.correct).length/skills.length*100),skills};
 }
